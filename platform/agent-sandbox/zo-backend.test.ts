@@ -423,11 +423,84 @@ describe("zoBackend", () => {
     expect(state.metadata).toEqual({ daytonaSandboxId: "" });
   });
 
-  test("prewarm is a no-op (MVP)", async () => {
-    // prewarm ignores its input (MVP no-op); pass an unused placeholder through the
-    // double-assertion escape hatch rather than build the full eve prewarm shape.
-    const prewarmInput = undefined as unknown as Parameters<ReturnType<typeof zoBackend>["prewarm"]>[0];
+  test("prewarm POSTs base64-encoded seed files to /sandbox/prewarm and returns the route's result", async () => {
+    let seen: { url: string; init: RequestInit | undefined } | undefined;
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      seen = { url, init };
+      return new Response(JSON.stringify({ reused: true, snapshotName: "zo-sandbox-abc" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }) as typeof fetch;
+
+    const prewarmInput = {
+      seedFiles: [
+        { path: "$HOME/.agents/skills/style/SKILL.md", content: "# style" },
+        // A Buffer seed file survives losslessly — base64, not a utf8 decode.
+        { path: "$HOME/.agents/skills/other/SKILL.md", content: Buffer.from("# other") },
+      ],
+    } as unknown as Parameters<ReturnType<typeof zoBackend>["prewarm"]>[0];
     const result = await zoBackend({ apiBaseUrl: "http://api.test" }).prewarm(prewarmInput);
-    expect(result).toEqual({ reused: false });
+
+    expect(result).toEqual({ reused: true });
+    expect(seen?.url).toBe("http://api.test/sandbox/prewarm");
+    expect(seen?.init?.method).toBe("POST");
+    expect(header(seen?.init, AGENT_TOKEN_HEADER)).toBe("agent.jwt.value");
+    const rawBody = seen?.init?.body;
+    const body = JSON.parse(typeof rawBody === "string" ? rawBody : "{}") as {
+      seedFiles: { path: string; contentBase64: string }[];
+    };
+    expect(body.seedFiles).toEqual([
+      { path: "$HOME/.agents/skills/style/SKILL.md", contentBase64: Buffer.from("# style").toString("base64") },
+      { path: "$HOME/.agents/skills/other/SKILL.md", contentBase64: Buffer.from("# other").toString("base64") },
+    ]);
   });
+
+  test("prewarm degrades (no throw) on an infrastructure failure so a deploy isn't bricked", async () => {
+    // A network error at build time (control plane unreachable) must not fail the
+    // build: log + return { reused: false }, box degrades to the base snapshot.
+    globalThis.fetch = (async () => {
+      throw new TypeError("fetch failed");
+    }) as unknown as typeof fetch;
+    const input = { seedFiles: [] } as unknown as Parameters<
+      ReturnType<typeof zoBackend>["prewarm"]
+    >[0];
+    expect(await zoBackend({ apiBaseUrl: "http://api.test" }).prewarm(input)).toEqual({
+      reused: false,
+    });
+  });
+
+  test("prewarm rethrows a 400 request-content error so a real authoring bug fails loudly", async () => {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ error: "invalid_seed_path" }), {
+        status: 400,
+        headers: { "content-type": "application/json" },
+      })) as unknown as typeof fetch;
+    const input = { seedFiles: [] } as unknown as Parameters<
+      ReturnType<typeof zoBackend>["prewarm"]
+    >[0];
+    const error = await zoBackend({ apiBaseUrl: "http://api.test" })
+      .prewarm(input)
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as { status?: number }).status).toBe(400);
+  });
+
+  // An auth failure (401/403) is the missing/blank build-time ZO_AGENT_TOKEN
+  // config gap — infrastructure, not a code bug — so it must degrade, not brick.
+  for (const status of [401, 403] as const) {
+    test(`prewarm degrades on a ${status} auth failure (missing build-time creds) instead of bricking the deploy`, async () => {
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ error: "unsupported_actor" }), {
+          status,
+          headers: { "content-type": "application/json" },
+        })) as unknown as typeof fetch;
+      const input = { seedFiles: [] } as unknown as Parameters<
+        ReturnType<typeof zoBackend>["prewarm"]
+      >[0];
+      expect(await zoBackend({ apiBaseUrl: "http://api.test" }).prewarm(input)).toEqual({
+        reused: false,
+      });
+    });
+  }
 });

@@ -35,6 +35,7 @@
  * Kept in sync with `package.json` by `build-externals.test.ts`.
  */
 export const STDLIB_EXTERNAL_DEPENDENCIES: readonly string[] = [
+  "@tursodatabase/serverless",
   "ai",
   "clawpdf",
   "defuddle",

@@ -890,7 +890,7 @@ its whole harness from this one dependency:
 
 | Import | What it is |
 | --- | --- |
-| `@zocomputer/agent-sdk/sandbox` | `zoSandbox()` — the Zo sandbox backend for eve's `agent/sandbox.ts` slot — and `zoStateSandbox()` — the declaration-bound client for a *named* external-state sandbox (see below). The runtime holds no provider key; it asks the Zo control plane (`ZO_API_URL`, authenticated by `ZO_AGENT_TOKEN`) for a scoped, short-lived SSH session. |
+| `@zocomputer/agent-sdk/sandbox` | `zoSandbox()` for eve's sandbox slot, `zoStateSandbox()` for named exec/files state, and `zoStateSql()` for provider-neutral SQL. The control plane resolves each declaration independently; SQL can use Turso Cloud or a dedicated Daytona database without exposing a Platform key or SSH access. |
 | `@zocomputer/agent-sdk/ai` (+ `/ai/gateway`, `/ai/register`, `/ai/session-fetch`) | The Zo AI provider layer. `import "@zocomputer/agent-sdk/ai/register"` (first in `agent.ts`) points the AI SDK's default provider at Zo's metering gateway so bare catalog model slugs work. |
 | `@zocomputer/agent-sdk/cloud-tools` | Capability-aware batch media + search tools. Media subpaths are `/media-models`, `/image`, `/edit-image`, `/video`, `/edit-video`, `/generate-speech`, and `/transcribe-audio`; every paid tool resolves the latest accepted Gateway catalog profile and durable `files:` assets before calling a provider. Search subpaths are `/web-search` (Exa/Parallel/Perplexity via `/search-providers` discovery), `/x-search` (Grok's X search), and `/maps-search` (Gemini's Google Maps grounding); each runs a minimal driver-model call that forces the gateway- or provider-executed tool and returns bounded structured results. |
 | `@zocomputer/agent-sdk/runtime-auth` | The agent-token contract (header/env names, mint/verify) shared with the Zo control plane. |
@@ -948,6 +948,50 @@ provisions — the same consent rail as every shared state. Durable and shared
 sandboxes always run with a clean environment (the runtime never forwards its
 own env; pass command-level `env` explicitly); only the canonical session
 `scratch` declaration may opt into ambient env.
+
+### Named SQL state (`zoStateSql`)
+
+Declare shared SQL with partition `none`, or private SQL with partition `user`.
+Turso Cloud supports both. A dedicated Daytona database supports only `none`:
+
+```ts
+// agent/state/database.ts
+import { defineExternalState } from "@zocomputer/agent-sdk/state";
+
+export default defineExternalState({
+  name: "database",
+  interface: "sql",
+  access: "rw",
+  intent: "shared",
+  suggestedDefaults: { engine: "turso-cloud", partition: "none" },
+});
+```
+
+```ts
+import { zoStateSql } from "@zocomputer/agent-sdk/sandbox";
+import database from "../state/database";
+
+const sql = zoStateSql(database);
+await sql.execute({
+  sql: "insert into notes (title) values (?)",
+  parameters: ["today"],
+});
+const rows = await sql.execute({ sql: "select id, title from notes order by id" });
+sql.dispose();
+```
+
+For per-user data, change the declaration to `name: "user-database"`,
+`intent: "private"`, and `suggestedDefaults.partition: "user"`. The same
+`zoStateSql` call then resolves a different Turso database for each verified user.
+
+`execute` accepts bound positional or named parameters. `batch` runs a finite
+atomic batch. Rows are positional with separate ordered column metadata, so
+duplicate column names survive; blobs use `Uint8Array` and large integers use
+`bigint`. The client never retries an ambiguous write. Turso Cloud handles carry
+a short-lived database token and connect directly. Daytona handles carry an
+opaque capability and reach only the SQL runner; they contain no SSH token,
+filesystem path, or general exec access. Local read-only access is unavailable
+until the embedded engine can enforce it at the connection boundary.
 
 ## Design rules
 

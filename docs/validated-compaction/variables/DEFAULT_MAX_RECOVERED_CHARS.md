@@ -8,6 +8,6 @@
 
 > `const` **DEFAULT\_MAX\_RECOVERED\_CHARS**: `2000` = `2000`
 
-Defined in: [packages/runtime-ai/src/validated-compaction.ts:56](https://github.com/zocomputer/zov2-code/blob/48650141bb7b851495928e6463ae438988b79a49/packages/runtime-ai/src/validated-compaction.ts#L56)
+Defined in: [packages/runtime-ai/src/validated-compaction.ts:56](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/runtime-ai/src/validated-compaction.ts#L56)
 
 Default cap on the appended recovery section, in characters.

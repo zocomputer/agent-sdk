@@ -1,6 +1,6 @@
 {
   "name": "@zocomputer/agent-sdk",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "A standard library for eve agents: sandbox-backed workspace tools, async task orchestration, and rich-filetype reads.",
   "license": "MIT",
   "repository": {
@@ -52,6 +52,10 @@
     "./state-sandbox": {
       "types": "./src/state-sandbox.ts",
       "import": "./dist/state-sandbox.js"
+    },
+    "./state-sql": {
+      "types": "./src/state-sql.ts",
+      "import": "./dist/state-sql.js"
     },
     "./testing": {
       "types": "./src/testing.ts",
@@ -167,6 +171,7 @@
     "@ai-sdk/google": "^4.0.12",
     "@ai-sdk/provider-utils": "5.0.1",
     "@ai-sdk/xai": "^4.0.10",
+    "@tursodatabase/serverless": "1.3.1",
     "clawpdf": "0.3.0",
     "defuddle": "^0.19.1",
     "htmlparser2": "^12.0.0",

@@ -4,7 +4,7 @@
 // the workspace symlink (eve's package-boundary plugin only externalizes a
 // bare package import when the importer sits inside the app package root, and
 // `build.externalDependencies` never applies to agent.ts's own bundle — see
-// apps/local-builder-agent/lib/register.ts): they import these settings, and
+// apps/builder-agent/lib/register.ts): they import these settings, and
 // make the `createGateway` call from their own app-root module where `ai`
 // externalizes cleanly.
 import type { createGateway } from "ai";

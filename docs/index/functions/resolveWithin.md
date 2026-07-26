@@ -8,7 +8,7 @@
 
 > **resolveWithin**(`root`, `path`): `string`
 
-Defined in: [packages/agent-sdk/src/workspace.ts:11](https://github.com/zocomputer/zov2-code/blob/48650141bb7b851495928e6463ae438988b79a49/packages/agent-sdk/src/workspace.ts#L11)
+Defined in: [packages/agent-sdk/src/workspace.ts:11](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/workspace.ts#L11)
 
 Resolve `path` against `root` and refuse anything that escapes it. Relative
 paths resolve from `root`; an absolute path must already sit inside it.

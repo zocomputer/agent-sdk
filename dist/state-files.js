@@ -1,4 +1,4 @@
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/state-consent-envelope.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-consent-envelope.ts
 import { z } from "zod";
 var consentPartySchema = z.object({
   handle: z.string().min(1),
@@ -16,7 +16,91 @@ function parseConsentEnvelope(value) {
   return result.success ? result.data : null;
 }
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/state-files.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/runtime-credential.ts
+var VERCEL_OIDC_HEADER = "x-zo-vercel-oidc";
+var VERCEL_DEPLOYMENT_HINT_HEADER = "x-zo-vercel-deployment-id";
+var LOCAL_AGENT_HEADER = "x-zo-local-agent";
+var AGENT_TOKEN_HEADER = "x-zo-agent-token";
+var ALL_CREDENTIAL_HEADERS = [
+  VERCEL_OIDC_HEADER,
+  VERCEL_DEPLOYMENT_HINT_HEADER,
+  LOCAL_AGENT_HEADER,
+  AGENT_TOKEN_HEADER
+];
+function invocationContextHeaders() {
+  const holder = globalThis[Symbol.for("@vercel/request-context")];
+  if (typeof holder !== "object" || holder === null)
+    return null;
+  const get = holder.get;
+  if (typeof get !== "function")
+    return null;
+  let ctx;
+  try {
+    ctx = get.call(holder);
+  } catch {
+    return null;
+  }
+  if (typeof ctx !== "object" || ctx === null)
+    return null;
+  const headers = ctx.headers;
+  if (typeof headers !== "object" || headers === null)
+    return null;
+  return headers;
+}
+function oidcTokenFromHeaders(headers) {
+  const token = headers["x-vercel-oidc-token"];
+  if (typeof token !== "string")
+    return;
+  const trimmed = token.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+function trimmedEnv(name) {
+  const v = process.env[name];
+  return typeof v === "string" && v.trim().length > 0 ? v.trim() : undefined;
+}
+function oidcHeaders(token) {
+  const hint = trimmedEnv("VERCEL_DEPLOYMENT_ID");
+  return {
+    [VERCEL_OIDC_HEADER]: token,
+    ...hint ? { [VERCEL_DEPLOYMENT_HINT_HEADER]: hint } : {}
+  };
+}
+function runtimeCredentialHeaders() {
+  if (trimmedEnv("ZO_RUNTIME_OIDC") !== undefined) {
+    const contextHeaders = invocationContextHeaders();
+    if (contextHeaders) {
+      const invocation = oidcTokenFromHeaders(contextHeaders);
+      if (invocation)
+        return oidcHeaders(invocation);
+    } else {
+      const sandbox = trimmedEnv("VERCEL_OIDC_TOKEN");
+      if (sandbox)
+        return oidcHeaders(sandbox);
+    }
+  }
+  const legacy = trimmedEnv("ZO_AGENT_TOKEN");
+  if (legacy)
+    return { [AGENT_TOKEN_HEADER]: legacy };
+  const local = trimmedEnv("ZO_LOCAL_AGENT_ID");
+  if (local)
+    return { [LOCAL_AGENT_HEADER]: local };
+  return {};
+}
+function applyRuntimeCredentialHeaders(headers, explicitAgentToken) {
+  for (const name of ALL_CREDENTIAL_HEADERS)
+    headers.delete(name);
+  const ambient = runtimeCredentialHeaders();
+  if (Object.keys(ambient).length > 0) {
+    for (const [name, value] of Object.entries(ambient))
+      headers.set(name, value);
+    return;
+  }
+  const legacy = typeof explicitAgentToken === "string" ? explicitAgentToken.trim() : "";
+  if (legacy.length > 0)
+    headers.set(AGENT_TOKEN_HEADER, legacy);
+}
+
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-files.ts
 var STATE_FILES_HANDLE_PATH = "/state/handles";
 var ZO_AGENT_TOKEN_HEADER = "x-zo-agent-token";
 var ZO_EVE_SESSION_HEADER = "x-zo-eve-session";
@@ -206,9 +290,7 @@ function joinUrlPath(basePath, childPath) {
 function buildStateFilesHandleHeaders(options) {
   const headers = createHeaders(options.headers);
   headers.set("content-type", "application/json");
-  if (options.agentToken !== undefined) {
-    headers.set(ZO_AGENT_TOKEN_HEADER, options.agentToken);
-  }
+  applyRuntimeCredentialHeaders(headers, options.agentToken);
   if (options.eveSessionKey !== undefined) {
     headers.set(ZO_EVE_SESSION_HEADER, options.eveSessionKey);
   }
@@ -302,15 +384,20 @@ function readString(record, key) {
 }
 export {
   shouldRefreshStateFilesHandle,
+  runtimeCredentialHeaders,
   requestStateFilesHandle,
   parseStateFilesHandle,
   normalizeStateFilePrefix,
   normalizeStateFilePath,
   createStateFilesClient,
   createRefreshingStateFilesClient,
+  applyRuntimeCredentialHeaders,
   ZO_SESSION_CAPABILITY_HEADER,
   ZO_EVE_SESSION_HEADER,
   ZO_AGENT_TOKEN_HEADER,
+  VERCEL_OIDC_HEADER,
   StateFilesHandleError,
-  STATE_FILES_HANDLE_PATH
+  STATE_FILES_HANDLE_PATH,
+  LOCAL_AGENT_HEADER,
+  ALL_CREDENTIAL_HEADERS
 };

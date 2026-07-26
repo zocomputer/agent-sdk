@@ -339,7 +339,16 @@ Gateway add-on and leaves every other mismatch on the Gateway-reported basis.
   later provider requests; that does not persist the client projection, cover
   `ask_question`, or close the reload window between response and tool result.
   Our clients append synthetic responded-events from client-side storage;
-  persisting the response in the stream would fix every client at once.
+  persisting the response in the stream would fix every client at once. The
+  client workaround also cannot cover **server-side stream consumers**: an
+  observability/review plane that replays the durable stream (our trace
+  ingestion and LLM review judge) sees every answered `ask_question` as
+  unanswered — in production this made a judge flag an agent for "asserting
+  unconfirmed" facts the user had explicitly provided. An answers-only
+  `inputResponses` send also emits no `message.received` (`emitTurnPreamble`
+  guards on `message`), so the stream carries no trace of the response at all.
+  See the monorepo's `plans/ray/hitl-answer-observability.md` for the
+  control-plane capture we run until this lands.
 - **Continuation-token scoping.** A hook's `ctx.channel.continuationToken` is
   the runtime-namespaced form (`eve:eve:<uuid>`), but `ClientSession.send`
   needs the client-facing token (`eve:<uuid>`) — and posting the namespaced

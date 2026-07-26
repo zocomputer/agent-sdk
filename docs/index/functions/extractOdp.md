@@ -8,7 +8,7 @@
 
 > **extractOdp**(`bytes`): [`OdpExtraction`](../type-aliases/OdpExtraction.md)
 
-Defined in: [packages/agent-sdk/src/extract/odf.ts:121](https://github.com/zocomputer/zov2-code/blob/48650141bb7b851495928e6463ae438988b79a49/packages/agent-sdk/src/extract/odf.ts#L121)
+Defined in: [packages/agent-sdk/src/extract/odf.ts:121](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/extract/odf.ts#L121)
 
 Extract ODP (OpenDocument presentation) bytes into text: one
 `=== slide N of M ===` block per `draw:page`.

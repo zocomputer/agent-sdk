@@ -14,6 +14,7 @@
 - [state-consent](state-consent/README.md)
 - [state-files](state-files/README.md)
 - [state-sandbox](state-sandbox/README.md)
+- [state-sql](state-sql/README.md)
 - [testing](testing/README.md)
 - [validated-compaction](validated-compaction/README.md)
 - [visible-reasoning](visible-reasoning/README.md)

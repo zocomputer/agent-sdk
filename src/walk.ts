@@ -77,7 +77,12 @@ export function* walkFiles(root: string, base: string = root): Generator<string>
     if (frame === undefined) break;
     let entries;
     try {
-      entries = readdirSync(frame.dir, { withFileTypes: true });
+      // Sorted: raw readdir order is filesystem-dependent (hash order on ext4,
+      // alphabetical only by accident on APFS), and grep/glob output — and the
+      // grep spill file's line order — must not vary by platform.
+      entries = readdirSync(frame.dir, { withFileTypes: true }).sort((a, b) =>
+        a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+      );
     } catch {
       continue;
     }

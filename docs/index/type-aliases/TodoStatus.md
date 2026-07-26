@@ -8,6 +8,6 @@
 
 > **TodoStatus** = *typeof* [`TODO_STATUSES`](../variables/TODO_STATUSES.md)\[`number`\]
 
-Defined in: [packages/agent-sdk/src/todo-discipline.ts:24](https://github.com/zocomputer/zov2-code/blob/48650141bb7b851495928e6463ae438988b79a49/packages/agent-sdk/src/todo-discipline.ts#L24)
+Defined in: [packages/agent-sdk/src/todo-discipline.ts:24](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/todo-discipline.ts#L24)
 
 Lifecycle status of one todo item.

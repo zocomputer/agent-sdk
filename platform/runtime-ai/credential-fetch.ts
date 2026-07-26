@@ -136,6 +136,29 @@ function oidcHeaders(token: string): Record<string, string> {
 }
 
 /**
+ * Apply EXACTLY the current runtime credential to `headers` (for callers that
+ * build a request directly rather than through `credentialFetch`): clear every
+ * credential header, then set the single ambient one. When no ambient credential
+ * resolves and an explicit legacy `agentToken` is supplied (tests / non-OIDC
+ * flows), it rides as the legacy header; the ambient OIDC/local credential
+ * always wins when present.
+ */
+export function applyRuntimeCredentialHeaders(
+  headers: Headers,
+  explicitAgentToken?: string | null,
+): void {
+  for (const name of ALL_CREDENTIAL_HEADERS) headers.delete(name);
+  const ambient = runtimeCredentialHeaders();
+  if (Object.keys(ambient).length > 0) {
+    for (const [name, value] of Object.entries(ambient)) headers.set(name, value);
+    return;
+  }
+  const legacy =
+    typeof explicitAgentToken === "string" ? explicitAgentToken.trim() : "";
+  if (legacy.length > 0) headers.set(AGENT_TOKEN_HEADER, legacy);
+}
+
+/**
  * Wrap a fetch so every call carries EXACTLY the current runtime credential.
  * The ambient runtime identity is authoritative: any caller-supplied credential
  * header is cleared before the chosen one is set, so a stale/legacy header on

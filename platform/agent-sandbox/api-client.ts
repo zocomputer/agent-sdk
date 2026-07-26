@@ -3,6 +3,9 @@ import {
   AGENT_TOKEN_HEADER,
   EVE_SESSION_HEADER,
   SESSION_CAPABILITY_HEADER,
+  credentialHeaders,
+  currentRuntimeCredential,
+  type RuntimeCredential,
 } from "../runtime-auth/index.ts";
 import type { SshSandboxAccess } from "./ssh-session";
 
@@ -44,6 +47,9 @@ export const SCRATCH_DECLARATION = "scratch";
 
 /** The broker path the runtime resolves its sandbox state handle through. */
 const STATE_HANDLE_PATH = "/state/handles";
+
+/** The build-time route `prewarm` POSTs the agent's skill seed files to. */
+const SANDBOX_PREWARM_PATH = "/sandbox/prewarm";
 
 /** The slice of `fetch` we use — narrower than `typeof fetch` so a test can stub it. */
 export type FetchLike = (
@@ -187,12 +193,13 @@ export interface RequestSandboxInput {
    */
   readonly eveSessionKey: string;
   /**
-   * The agent token to authenticate with. Injectable for tests; defaults to
-   * `process.env[AGENT_TOKEN_ENV]`. When absent the call is sent without the
-   * header, and the broker rejects it with 403 `unsupported_actor` (the route is
-   * agent-token-only) — a clear failure rather than a silent fallthrough.
+   * The runtime credential to authenticate with. Injectable for tests; defaults
+   * to the ambient credential (`currentRuntimeCredential()`, OIDC-first with the
+   * legacy `ZO_AGENT_TOKEN` HMAC as fallback). When it resolves to nothing the
+   * call is sent without a credential header, and the broker rejects it with 403
+   * `unsupported_actor` — a clear failure rather than a silent fallthrough.
    */
-  readonly agentToken?: string;
+  readonly credential?: RuntimeCredential;
   /** Opaque trusted-channel proof for user-partitioned state. */
   readonly sessionCapability?: string;
   /** Injectable for tests; defaults to global fetch. */
@@ -214,13 +221,14 @@ export async function requestScratchSandboxAccess(
   input: RequestSandboxInput,
 ): Promise<SshSandboxAccess> {
   const doFetch = input.fetch ?? fetch;
-  // Treat a blank/whitespace token as absent (don't send the header) — apps/api
-  // trims and ignores a blank agent-token header. Send the trimmed token, matching
-  // the exact bytes apps/api verifies.
-  const agentToken = (input.agentToken ?? process.env[AGENT_TOKEN_ENV])?.trim() || undefined;
+  // The runtime credential (OIDC-first, HMAC fallback) rides its own header;
+  // `credentialHeaders` handles trim/blank/absent and returns `{}` when nothing
+  // resolves (so the broker's `unsupported_actor` rejection is a clear failure).
   const eveSessionKey = input.eveSessionKey.trim() || undefined;
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  if (agentToken) headers[AGENT_TOKEN_HEADER] = agentToken;
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    ...credentialHeaders(input.credential ?? currentRuntimeCredential()),
+  };
   if (eveSessionKey) headers[EVE_SESSION_HEADER] = eveSessionKey;
   const sessionCapability = input.sessionCapability?.trim() || undefined;
   if (sessionCapability) {
@@ -261,6 +269,80 @@ export async function requestScratchSandboxAccess(
     );
   }
   return access;
+}
+
+/** One skill/seed file for prewarm — path + base64-encoded bytes (lossless over JSON). */
+export interface PrewarmSeedFile {
+  readonly path: string;
+  readonly contentBase64: string;
+}
+
+export interface RequestSnapshotPrewarmInput {
+  /** Base URL of the control-plane API (e.g. http://api.zo.localhost:4000). */
+  readonly apiBaseUrl: string;
+  /** The compiled seed files eve hands the backend at build time. */
+  readonly seedFiles: ReadonlyArray<PrewarmSeedFile>;
+  /**
+   * The runtime credential to authenticate with. Injectable for tests; defaults
+   * to the ambient credential (`currentRuntimeCredential()`, OIDC-first with HMAC
+   * fallback). Nothing resolved → the broker rejects with 403.
+   */
+  readonly credential?: RuntimeCredential;
+  /** Injectable for tests; defaults to global fetch. */
+  readonly fetch?: FetchLike;
+}
+
+/** Parse the `{ reused }` prewarm result off the route's response, `null` if malformed. */
+export function parsePrewarmResult(value: unknown): { readonly reused: boolean } | null {
+  if (typeof value !== "object" || value === null) return null;
+  const reused = (value as Record<string, unknown>).reused;
+  return typeof reused === "boolean" ? { reused } : null;
+}
+
+/**
+ * POST the agent's skill seed files to the build-time prewarm route so apps/api
+ * bakes them into a per-agent Daytona snapshot. Authenticated by the agent token,
+ * exactly like {@link requestScratchSandboxAccess}. Returns `{ reused }` — eve's
+ * prewarm-result contract (true when the snapshot was reused from a prior build).
+ *
+ * Throws {@link SandboxBrokerError} on any non-2xx, carrying the route's error
+ * code (`unsupported_actor`, `provider_unconfigured`, `snapshot_build_failed`, …)
+ * and HTTP status.
+ */
+export async function requestSnapshotPrewarm(
+  input: RequestSnapshotPrewarmInput,
+): Promise<{ readonly reused: boolean }> {
+  const doFetch = input.fetch ?? fetch;
+  // Same credential handling as the scratch path — the OIDC-first credential
+  // rides its own header; `credentialHeaders` returns `{}` when nothing resolves
+  // so the route's `unsupported_actor` rejection is a clear failure.
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    ...credentialHeaders(input.credential ?? currentRuntimeCredential()),
+  };
+  const res = await doFetch(`${input.apiBaseUrl}${SANDBOX_PREWARM_PATH}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      seedFiles: input.seedFiles.map((file) => ({ path: file.path, contentBase64: file.contentBase64 })),
+    }),
+  });
+  const json: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const { code, message } = parseBrokerError(json);
+    throw new SandboxBrokerError(describeBrokerError(res.status, code, message), {
+      status: res.status,
+      code,
+    });
+  }
+  const result = parsePrewarmResult(json);
+  if (result === null) {
+    throw new SandboxBrokerError("sandbox prewarm returned a malformed result", {
+      status: res.status,
+      code: "malformed_prewarm_result",
+    });
+  }
+  return result;
 }
 
 /** Read the broker's `{ error, message }` failure envelope; both may be absent. */

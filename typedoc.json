@@ -9,6 +9,7 @@
     "src/state-consent.ts",
     "src/state-files.ts",
     "src/state-sandbox.ts",
+    "src/state-sql.ts",
     "src/testing.ts",
     "src/validated-compaction.ts",
     "src/visible-reasoning.ts"

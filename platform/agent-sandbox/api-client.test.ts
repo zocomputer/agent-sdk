@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { RuntimeCredential } from "../runtime-auth/index.ts";
 import consentEnvelopeFixture from "../../fixtures/consent-envelope.fixture.json" with { type: "json" };
 import {
   AGENT_TOKEN_HEADER,
@@ -8,10 +9,19 @@ import {
   parseSandboxAccess,
   parseSandboxConsentEnvelope,
   parseSandboxHandleAccess,
+  parsePrewarmResult,
   requestScratchSandboxAccess,
+  requestSnapshotPrewarm,
   SandboxBrokerError,
   SandboxConsentRequiredError,
 } from "./api-client";
+
+/** The runtime credential a caller injects; the client attaches it via the shared
+ * credentialHeaders (OIDC-first). Trim/blank/absent handling lives in the resolver
+ * (runtime-credential.test.ts), so client tests inject already-resolved credentials. */
+const legacy = (token: string): RuntimeCredential => ({ kind: "legacy-agent-token", token });
+const OIDC: RuntimeCredential = { kind: "vercel-oidc", token: "oidc.jwt", source: "request-context" };
+const NO_CREDENTIAL: RuntimeCredential = { kind: "unavailable", reason: "test" };
 
 /** Read a header off a fetch init in a way that works whether init.headers is a
  * plain object or a Headers — the client builds a plain object, but be robust. */
@@ -160,7 +170,7 @@ describe("requestScratchSandboxAccess", () => {
     await requestScratchSandboxAccess({
       apiBaseUrl: "http://api.test",
       eveSessionKey: "ses-abc",
-      agentToken: "agent.jwt.value",
+      credential: legacy("agent.jwt.value"),
       fetch: fakeFetch,
     });
 
@@ -169,31 +179,7 @@ describe("requestScratchSandboxAccess", () => {
     expect(header(init, "authorization")).toBeUndefined();
   });
 
-  // Blank/whitespace token → no header. apps/api trims and ignores a blank agent-token
-  // header; client and server agree on "blank = absent".
-  for (const [label, token] of [
-    ["empty", ""],
-    ["whitespace-only", "   "],
-  ] as const) {
-    test(`omits the agent-token header for a ${label} token`, async () => {
-      let init: RequestInit | undefined;
-      const fakeFetch = (async (_url, i) => {
-        init = i;
-        return jsonResponse(HANDLE_BODY);
-      }) satisfies FetchLike;
-
-      await requestScratchSandboxAccess({
-        apiBaseUrl: "http://api.test",
-        eveSessionKey: "ses-abc",
-        agentToken: token, // explicit → don't read the ambient env in a test
-        fetch: fakeFetch,
-      });
-
-      expect(header(init, AGENT_TOKEN_HEADER)).toBeUndefined();
-    });
-  }
-
-  test("sends the trimmed token (matches the bytes apps/api verifies)", async () => {
+  test("a Vercel OIDC credential rides on x-zo-vercel-oidc, not the legacy header", async () => {
     let init: RequestInit | undefined;
     const fakeFetch = (async (_url, i) => {
       init = i;
@@ -203,11 +189,32 @@ describe("requestScratchSandboxAccess", () => {
     await requestScratchSandboxAccess({
       apiBaseUrl: "http://api.test",
       eveSessionKey: "ses-abc",
-      agentToken: "  agent.jwt.value  ",
+      credential: OIDC,
       fetch: fakeFetch,
     });
 
-    expect(header(init, AGENT_TOKEN_HEADER)).toBe("agent.jwt.value");
+    expect(header(init, "x-zo-vercel-oidc")).toBe("oidc.jwt");
+    expect(header(init, AGENT_TOKEN_HEADER)).toBeUndefined();
+  });
+
+  // No credential resolves → no auth header (the broker then rejects with 403).
+  // Blank/trim handling now lives in the resolver (runtime-credential.test.ts).
+  test("omits the credential header when no credential resolves", async () => {
+    let init: RequestInit | undefined;
+    const fakeFetch = (async (_url, i) => {
+      init = i;
+      return jsonResponse(HANDLE_BODY);
+    }) satisfies FetchLike;
+
+    await requestScratchSandboxAccess({
+      apiBaseUrl: "http://api.test",
+      eveSessionKey: "ses-abc",
+      credential: NO_CREDENTIAL,
+      fetch: fakeFetch,
+    });
+
+    expect(header(init, AGENT_TOKEN_HEADER)).toBeUndefined();
+    expect(header(init, "x-zo-vercel-oidc")).toBeUndefined();
   });
 
   // ── error taxonomy the flip introduces ──────────────────────────────────────
@@ -375,5 +382,108 @@ describe("parseSandboxHandleAccess", () => {
     ["a malformed sandbox field", { ...HANDLE_BODY, sandbox: { sandboxId: "s" } }],
   ])("rejects %s", (_label, value) => {
     expect(parseSandboxHandleAccess(value)).toBeNull();
+  });
+});
+
+describe("parsePrewarmResult", () => {
+  test("extracts a boolean reused flag", () => {
+    expect(parsePrewarmResult({ reused: true })).toEqual({ reused: true });
+    expect(parsePrewarmResult({ reused: false, snapshotName: "x" })).toEqual({ reused: false });
+  });
+
+  test.each([
+    ["null", null],
+    ["a non-object", "nope"],
+    ["a non-boolean reused", { reused: "yes" }],
+    ["a missing reused", { snapshotName: "x" }],
+  ])("rejects %s", (_label, value) => {
+    expect(parsePrewarmResult(value)).toBeNull();
+  });
+});
+
+describe("requestSnapshotPrewarm", () => {
+  const SEED_FILES = [
+    { path: "$HOME/.agents/skills/style/SKILL.md", contentBase64: Buffer.from("# style").toString("base64") },
+  ];
+
+  test("POSTs the seed files with the agent token and returns the result", async () => {
+    let seen: { url: string; init: RequestInit | undefined } | undefined;
+    const fetch = (async (url: string, init?: RequestInit) => {
+      seen = { url, init };
+      return jsonResponse({ reused: true, snapshotName: "zo-sandbox-abc" });
+    }) satisfies FetchLike;
+
+    const result = await requestSnapshotPrewarm({
+      apiBaseUrl: "http://api.test",
+      seedFiles: SEED_FILES,
+      credential: legacy("agent.jwt"),
+      fetch,
+    });
+
+    expect(result).toEqual({ reused: true });
+    expect(seen?.url).toBe("http://api.test/sandbox/prewarm");
+    expect(seen?.init?.method).toBe("POST");
+    expect(header(seen?.init, AGENT_TOKEN_HEADER)).toBe("agent.jwt");
+    expect(JSON.parse(bodyText(seen?.init))).toEqual({ seedFiles: SEED_FILES });
+  });
+
+  test("a Vercel OIDC credential rides on x-zo-vercel-oidc, not the legacy header", async () => {
+    let seen: RequestInit | undefined;
+    const fetch = (async (_url: string, init?: RequestInit) => {
+      seen = init;
+      return jsonResponse({ reused: true });
+    }) satisfies FetchLike;
+
+    await requestSnapshotPrewarm({
+      apiBaseUrl: "http://api.test",
+      seedFiles: SEED_FILES,
+      credential: OIDC,
+      fetch,
+    });
+    expect(header(seen, "x-zo-vercel-oidc")).toBe("oidc.jwt");
+    expect(header(seen, AGENT_TOKEN_HEADER)).toBeUndefined();
+  });
+
+  test("omits the credential header when no credential resolves", async () => {
+    let seen: RequestInit | undefined;
+    const fetch = (async (_url: string, init?: RequestInit) => {
+      seen = init;
+      return jsonResponse({ reused: false });
+    }) satisfies FetchLike;
+
+    await requestSnapshotPrewarm({
+      apiBaseUrl: "http://api.test",
+      seedFiles: SEED_FILES,
+      credential: NO_CREDENTIAL,
+      fetch,
+    });
+    expect(header(seen, AGENT_TOKEN_HEADER)).toBeUndefined();
+  });
+
+  test("throws a typed broker error on a non-2xx", async () => {
+    const fetch = (async () =>
+      jsonResponse({ error: "unsupported_actor" }, 403)) satisfies FetchLike;
+
+    const error = await requestSnapshotPrewarm({
+      apiBaseUrl: "http://api.test",
+      seedFiles: SEED_FILES,
+      credential: legacy("agent.jwt"),
+      fetch,
+    }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SandboxBrokerError);
+    expect((error as SandboxBrokerError).status).toBe(403);
+    expect((error as SandboxBrokerError).code).toBe("unsupported_actor");
+  });
+
+  test("throws on a malformed 2xx result", async () => {
+    const fetch = (async () => jsonResponse({ notReused: true })) satisfies FetchLike;
+    const error = await requestSnapshotPrewarm({
+      apiBaseUrl: "http://api.test",
+      seedFiles: SEED_FILES,
+      credential: legacy("agent.jwt"),
+      fetch,
+    }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SandboxBrokerError);
+    expect((error as SandboxBrokerError).code).toBe("malformed_prewarm_result");
   });
 });

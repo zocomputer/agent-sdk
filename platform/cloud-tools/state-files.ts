@@ -2,6 +2,7 @@ import {
   ambientControlPlaneSessionId,
   ambientSessionCapability,
 } from "../runtime-ai/session-fetch.ts";
+import { applyRuntimeCredentialHeaders } from "../runtime-ai/credential-fetch.ts";
 
 import { buildConsentSteer, type ConsentEnvelope, parseConsentEnvelope } from "./state-consent";
 import { assertMediaAssetRef, normalizeMediaAssetPath, sniffMediaAsset } from "./media-asset";
@@ -299,16 +300,16 @@ interface RequestStateAssetIntegrityOptions {
 async function requestStateAssetIntegrity(
   options: RequestStateAssetIntegrityOptions,
 ): Promise<string> {
+  const headers = new Headers({ "content-type": "application/json" });
+  // OIDC-first ambient credential; `options.agentToken` is the legacy fallback.
+  applyRuntimeCredentialHeaders(headers, options.agentToken);
+  headers.set(ZO_EVE_SESSION_HEADER, options.eveSessionKey);
+  if (options.sessionCapability !== undefined) {
+    headers.set(ZO_SESSION_CAPABILITY_HEADER, options.sessionCapability);
+  }
   const { response, body } = await fetchBrokerJson(options.fetch, buildApiUrl(options.apiBaseUrl, STATE_ASSET_INTEGRITY_PATH), {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      [ZO_AGENT_TOKEN_HEADER]: options.agentToken,
-      [ZO_EVE_SESSION_HEADER]: options.eveSessionKey,
-      ...(options.sessionCapability === undefined
-        ? {}
-        : { [ZO_SESSION_CAPABILITY_HEADER]: options.sessionCapability }),
-    },
+    headers,
     body: JSON.stringify({
       declarationName: options.declarationName,
       path: options.path,
@@ -350,7 +351,8 @@ async function requestRuntimeStateFilesHandle(
   options: RequestRuntimeStateFilesHandleOptions,
 ): Promise<StateFilesHandle> {
   const headers = new Headers({ "content-type": "application/json" });
-  headers.set(ZO_AGENT_TOKEN_HEADER, options.agentToken);
+  // OIDC-first ambient credential; `options.agentToken` is the legacy fallback.
+  applyRuntimeCredentialHeaders(headers, options.agentToken);
   if (options.eveSessionKey !== undefined && options.eveSessionKey.trim().length > 0) {
     headers.set(ZO_EVE_SESSION_HEADER, options.eveSessionKey.trim());
   }
@@ -417,14 +419,13 @@ function resolveApiBaseUrl(apiBaseUrl: string | URL | null | undefined): string 
   return value;
 }
 
+// The explicit legacy token to thread as a fallback, or "" when absent. No
+// longer throws on a missing `ZO_AGENT_TOKEN`: the request builders resolve the
+// ambient OIDC credential first (`applyRuntimeCredentialHeaders`), so a deployed
+// agent authenticates via OIDC with no token set. A genuinely credential-less
+// call is rejected at the broker (401), not pre-empted here.
 function resolveAgentToken(agentToken: string | null | undefined): string {
-  const value = (agentToken ?? process.env.ZO_AGENT_TOKEN ?? "").trim();
-  if (value.length === 0) {
-    throw new StateFilesRuntimeError(
-      "the agent deployment is missing ZO_AGENT_TOKEN, so state assets can't be saved — a configuration problem for the user to fix, not something a retry helps",
-    );
-  }
-  return value;
+  return (agentToken ?? process.env.ZO_AGENT_TOKEN ?? "").trim();
 }
 
 function resolveBrokerRequestTimeoutMs(value: number | undefined): number {

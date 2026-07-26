@@ -1,6 +1,7 @@
 /** Runtime client contract for external-state sandbox `exec` + `files` access. */
 
 import { normalizeStateFilePath } from "./state-files";
+import { applyRuntimeCredentialHeaders } from "./runtime-credential";
 import { parseConsentEnvelope, type StateConsentEnvelope } from "./state-consent-envelope";
 
 /** Read-only or read-write access to a sandbox state instance. */
@@ -886,9 +887,9 @@ function buildStateSandboxHandleHeaders(
 ): Headers {
   const headers = createHeaders(options.headers);
   headers.set("content-type", "application/json");
-  if (options.agentToken !== undefined) {
-    headers.set(ZO_AGENT_TOKEN_HEADER, options.agentToken);
-  }
+  // OIDC-first ambient credential; a caller-threaded `agentToken` rides only as
+  // the legacy fallback when no ambient credential resolves (tests / non-OIDC).
+  applyRuntimeCredentialHeaders(headers, options.agentToken);
   if (options.eveSessionKey !== undefined) {
     headers.set(ZO_EVE_SESSION_HEADER, options.eveSessionKey);
   }

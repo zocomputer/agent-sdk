@@ -39,17 +39,22 @@
 
 ## Variables
 
+- [ALL\_CREDENTIAL\_HEADERS](variables/ALL_CREDENTIAL_HEADERS.md)
+- [LOCAL\_AGENT\_HEADER](variables/LOCAL_AGENT_HEADER.md)
 - [STATE\_FILES\_HANDLE\_PATH](variables/STATE_FILES_HANDLE_PATH.md)
+- [VERCEL\_OIDC\_HEADER](variables/VERCEL_OIDC_HEADER.md)
 - [ZO\_AGENT\_TOKEN\_HEADER](variables/ZO_AGENT_TOKEN_HEADER.md)
 - [ZO\_EVE\_SESSION\_HEADER](variables/ZO_EVE_SESSION_HEADER.md)
 - [ZO\_SESSION\_CAPABILITY\_HEADER](variables/ZO_SESSION_CAPABILITY_HEADER.md)
 
 ## Functions
 
+- [applyRuntimeCredentialHeaders](functions/applyRuntimeCredentialHeaders.md)
 - [createRefreshingStateFilesClient](functions/createRefreshingStateFilesClient.md)
 - [createStateFilesClient](functions/createStateFilesClient.md)
 - [normalizeStateFilePath](functions/normalizeStateFilePath.md)
 - [normalizeStateFilePrefix](functions/normalizeStateFilePrefix.md)
 - [parseStateFilesHandle](functions/parseStateFilesHandle.md)
 - [requestStateFilesHandle](functions/requestStateFilesHandle.md)
+- [runtimeCredentialHeaders](functions/runtimeCredentialHeaders.md)
 - [shouldRefreshStateFilesHandle](functions/shouldRefreshStateFilesHandle.md)

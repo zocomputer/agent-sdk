@@ -7,12 +7,14 @@ import {
   mintAgentToken,
   mintIdentityBearer,
   mintSessionCapability,
+  mintStateSqlCapability,
   parseInitiator,
   resolveAgentContext,
   verifyAgentToken,
   verifyIdentityBearer,
   inspectSessionCapability,
   verifySessionCapability,
+  verifyStateSqlCapability,
 } from "./index";
 
 const SECRET = "test-secret-please-do-not-use-in-prod";
@@ -80,6 +82,45 @@ describe("agent token", () => {
 
   test("rejects a garbage token", async () => {
     expect(await verifyAgentToken("not.a.jwt", SECRET, at(T0))).toBeNull();
+  });
+});
+
+describe("state SQL capability", () => {
+  const claims = {
+    agentProjectId: "agt_sql",
+    ownerOrgId: "org_sql",
+    deploymentId: "dep_sql",
+    declarationName: "database",
+    storeId: "sto_sql",
+    stateInstanceId: "sti_sql",
+    sandboxResourceId: "sbr_sql",
+    access: "rw" as const,
+    partition: "none" as const,
+    expectedFence: 7,
+    eveSessionId: "eve_root",
+  };
+
+  test("round-trips the complete broker-derived identity", async () => {
+    const token = await mintStateSqlCapability({
+      claims,
+      secret: SECRET,
+      ttlSeconds: 600,
+      clock: at(T0),
+    });
+    await expect(verifyStateSqlCapability(token, SECRET, at(T0 + 1))).resolves.toEqual(claims);
+  });
+
+  test("rejects expiry, tampering, and another token purpose", async () => {
+    const token = await mintStateSqlCapability({
+      claims,
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+    await expect(verifyStateSqlCapability(token, SECRET, at(T0 + 61))).resolves.toBeNull();
+    await expect(verifyStateSqlCapability(token, OTHER_SECRET, at(T0))).resolves.toBeNull();
+    const agent = await mintAgentToken({ claims: agentClaims, secret: SECRET, ttlSeconds: 60, clock: at(T0) });
+    await expect(verifyStateSqlCapability(agent, SECRET, at(T0))).resolves.toBeNull();
   });
 });
 

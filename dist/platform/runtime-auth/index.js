@@ -1,7 +1,7 @@
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/platform/runtime-auth/index.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/platform/runtime-auth/index.ts
 import { SignJWT, errors as joseErrors, jwtVerify } from "jose";
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/platform/runtime-auth/runtime-credential.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/platform/runtime-auth/runtime-credential.ts
 var VERCEL_OIDC_HEADER = "x-zo-vercel-oidc";
 var VERCEL_DEPLOYMENT_HINT_HEADER = "x-zo-vercel-deployment-id";
 var LOCAL_AGENT_HEADER = "x-zo-local-agent";
@@ -121,7 +121,7 @@ function currentInvocationOidcToken() {
   return readInvocationOidcTokenFromContext();
 }
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/platform/runtime-auth/index.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/platform/runtime-auth/index.ts
 var AGENT_TOKEN_HEADER2 = "x-zo-agent-token";
 var EVE_SESSION_HEADER = "x-zo-eve-session";
 var BUILDER_SAVE_TIMEOUT_HEADER = "x-zo-builder-save-timeout-ms";
@@ -158,6 +158,8 @@ var RESERVED_AGENT_PROJECT_IDS = [
 var ISSUER = "zo-api";
 var AGENT_TOKEN_TYP = "zo-agent";
 var SESSION_CAPABILITY_TYP = "zo-session-capability";
+var STATE_SQL_CAPABILITY_TYP = "zo-state-sql";
+var STATE_SQL_CAPABILITY_AUDIENCE = "zo-state-sql-broker";
 var defaultClock = () => Math.floor(Date.now() / 1000);
 function key(secret) {
   return new TextEncoder().encode(secret);
@@ -184,6 +186,13 @@ async function mintSessionCapability(input) {
     deploymentId: input.claims.deploymentId,
     ...input.claims.eveSessionId === undefined ? {} : { eveSessionId: input.claims.eveSessionId }
   }).setProtectedHeader({ alg: "HS256" }).setIssuer(ISSUER).setIssuedAt(now).setExpirationTime(now + input.ttlSeconds).sign(key(input.secret));
+}
+async function mintStateSqlCapability(input) {
+  const now = (input.clock ?? defaultClock)();
+  return new SignJWT({
+    typ: STATE_SQL_CAPABILITY_TYP,
+    ...input.claims
+  }).setProtectedHeader({ alg: "HS256" }).setIssuer(ISSUER).setAudience(STATE_SQL_CAPABILITY_AUDIENCE).setIssuedAt(now).setExpirationTime(now + input.ttlSeconds).sign(key(input.secret));
 }
 async function verifyAgentToken(token, secret, clock = defaultClock) {
   try {
@@ -236,6 +245,43 @@ async function inspectSessionCapability(token, secret, clock = defaultClock) {
 async function verifySessionCapability(token, secret, clock = defaultClock) {
   const verification = await inspectSessionCapability(token, secret, clock);
   return verification.outcome === "verified" ? verification.claims : null;
+}
+async function verifyStateSqlCapability(token, secret, clock = defaultClock) {
+  try {
+    const { payload } = await jwtVerify(token, key(secret), {
+      issuer: ISSUER,
+      audience: STATE_SQL_CAPABILITY_AUDIENCE,
+      currentDate: new Date(clock() * 1000)
+    });
+    if (payload.typ !== STATE_SQL_CAPABILITY_TYP)
+      return null;
+    const agentProjectId = asString(payload.agentProjectId);
+    const ownerOrgId = asString(payload.ownerOrgId);
+    const declarationName = asString(payload.declarationName);
+    const storeId = asString(payload.storeId);
+    const stateInstanceId = asString(payload.stateInstanceId);
+    const sandboxResourceId = asString(payload.sandboxResourceId);
+    const deploymentId = payload.deploymentId === undefined ? undefined : asString(payload.deploymentId);
+    const eveSessionId = payload.eveSessionId === undefined ? undefined : asString(payload.eveSessionId);
+    if (agentProjectId === undefined || ownerOrgId === undefined || declarationName === undefined || storeId === undefined || stateInstanceId === undefined || sandboxResourceId === undefined || payload.deploymentId !== undefined && deploymentId === undefined || payload.eveSessionId !== undefined && eveSessionId === undefined || payload.access !== "rw" || payload.partition !== "none" || typeof payload.expectedFence !== "number" || !Number.isSafeInteger(payload.expectedFence) || payload.expectedFence < 0) {
+      return null;
+    }
+    return {
+      agentProjectId,
+      ownerOrgId,
+      ...deploymentId === undefined ? {} : { deploymentId },
+      declarationName,
+      storeId,
+      stateInstanceId,
+      sandboxResourceId,
+      access: "rw",
+      partition: "none",
+      expectedFence: payload.expectedFence,
+      ...eveSessionId === undefined ? {} : { eveSessionId }
+    };
+  } catch {
+    return null;
+  }
 }
 function bindTrustedSession(claims, actor, eveSessionId) {
   if (claims.agentProjectId !== actor.agentProjectId || claims.deploymentId !== actor.deploymentId || eveSessionId === undefined || claims.eveSessionId !== undefined && claims.eveSessionId !== eveSessionId) {
@@ -324,12 +370,14 @@ function parseInitiator(value) {
   return { userId, agentId };
 }
 export {
+  verifyStateSqlCapability,
   verifySessionCapability,
   verifyIdentityBearer,
   verifyAgentToken,
   resolveRuntimeCredential,
   resolveAgentContext,
   parseInitiator,
+  mintStateSqlCapability,
   mintSessionCapability,
   mintIdentityBearer,
   mintAgentToken,

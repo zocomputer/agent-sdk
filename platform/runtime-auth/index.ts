@@ -191,6 +191,8 @@ export const RESERVED_AGENT_PROJECT_IDS: readonly string[] = [
 const ISSUER = "zo-api";
 const AGENT_TOKEN_TYP = "zo-agent";
 const SESSION_CAPABILITY_TYP = "zo-session-capability";
+const STATE_SQL_CAPABILITY_TYP = "zo-state-sql";
+const STATE_SQL_CAPABILITY_AUDIENCE = "zo-state-sql-broker";
 
 /** What the agent token asserts about the actor. */
 export interface AgentTokenClaims {
@@ -204,6 +206,21 @@ export interface SessionCapabilityClaims {
   readonly agentProjectId: string;
   readonly deploymentId: string;
   /** Present when the trusted channel already knows the Eve session id. */
+  readonly eveSessionId?: string;
+}
+
+/** Broker-derived identity for one embedded SQL handle. No paths or provider credentials. */
+export interface StateSqlCapabilityClaims {
+  readonly agentProjectId: string;
+  readonly ownerOrgId: string;
+  readonly deploymentId?: string;
+  readonly declarationName: string;
+  readonly storeId: string;
+  readonly stateInstanceId: string;
+  readonly sandboxResourceId: string;
+  readonly access: "rw";
+  readonly partition: "none";
+  readonly expectedFence: number;
   readonly eveSessionId?: string;
 }
 
@@ -266,6 +283,26 @@ export async function mintSessionCapability(input: {
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuer(ISSUER)
+    .setIssuedAt(now)
+    .setExpirationTime(now + input.ttlSeconds)
+    .sign(key(input.secret));
+}
+
+/** Mint a purpose-bound capability accepted only by the local SQL broker route. */
+export async function mintStateSqlCapability(input: {
+  readonly claims: StateSqlCapabilityClaims;
+  readonly secret: string;
+  readonly ttlSeconds: number;
+  readonly clock?: Clock;
+}): Promise<string> {
+  const now = (input.clock ?? defaultClock)();
+  return new SignJWT({
+    typ: STATE_SQL_CAPABILITY_TYP,
+    ...input.claims,
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuer(ISSUER)
+    .setAudience(STATE_SQL_CAPABILITY_AUDIENCE)
     .setIssuedAt(now)
     .setExpirationTime(now + input.ttlSeconds)
     .sign(key(input.secret));
@@ -357,6 +394,61 @@ export async function verifySessionCapability(
 ): Promise<SessionCapabilityClaims | null> {
   const verification = await inspectSessionCapability(token, secret, clock);
   return verification.outcome === "verified" ? verification.claims : null;
+}
+
+/** Verify and parse an opaque local SQL capability. */
+export async function verifyStateSqlCapability(
+  token: string,
+  secret: string,
+  clock: Clock = defaultClock,
+): Promise<StateSqlCapabilityClaims | null> {
+  try {
+    const { payload } = await jwtVerify(token, key(secret), {
+      issuer: ISSUER,
+      audience: STATE_SQL_CAPABILITY_AUDIENCE,
+      currentDate: new Date(clock() * 1000),
+    });
+    if (payload.typ !== STATE_SQL_CAPABILITY_TYP) return null;
+    const agentProjectId = asString(payload.agentProjectId);
+    const ownerOrgId = asString(payload.ownerOrgId);
+    const declarationName = asString(payload.declarationName);
+    const storeId = asString(payload.storeId);
+    const stateInstanceId = asString(payload.stateInstanceId);
+    const sandboxResourceId = asString(payload.sandboxResourceId);
+    const deploymentId = payload.deploymentId === undefined
+      ? undefined
+      : asString(payload.deploymentId);
+    const eveSessionId = payload.eveSessionId === undefined
+      ? undefined
+      : asString(payload.eveSessionId);
+    if (
+      agentProjectId === undefined || ownerOrgId === undefined ||
+      declarationName === undefined || storeId === undefined ||
+      stateInstanceId === undefined || sandboxResourceId === undefined ||
+      (payload.deploymentId !== undefined && deploymentId === undefined) ||
+      (payload.eveSessionId !== undefined && eveSessionId === undefined) ||
+      payload.access !== "rw" || payload.partition !== "none" ||
+      typeof payload.expectedFence !== "number" ||
+      !Number.isSafeInteger(payload.expectedFence) || payload.expectedFence < 0
+    ) {
+      return null;
+    }
+    return {
+      agentProjectId,
+      ownerOrgId,
+      ...(deploymentId === undefined ? {} : { deploymentId }),
+      declarationName,
+      storeId,
+      stateInstanceId,
+      sandboxResourceId,
+      access: "rw",
+      partition: "none",
+      expectedFence: payload.expectedFence,
+      ...(eveSessionId === undefined ? {} : { eveSessionId }),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** The actor facts a verified session capability must be consistent with. */

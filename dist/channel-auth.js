@@ -1,4 +1,4 @@
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/channel-auth.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/channel-auth.ts
 import {
   extractBearerToken,
   localDev,
@@ -6,7 +6,7 @@ import {
   verifyVercelOidc
 } from "eve/channels/auth";
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/initiator-auth.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/initiator-auth.ts
 var INITIATOR_HEADER = "x-zo-initiator";
 var SESSION_CAPABILITY_HEADER = "x-zo-session-capability";
 var SESSION_CAPABILITY_ATTRIBUTE = "zoSessionCapability";
@@ -72,7 +72,7 @@ function isVerifiedApiCaller(token, subjects) {
   return sub !== null && subjects.some((s) => subjectMatches(sub, s));
 }
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/channel-auth.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/channel-auth.ts
 function verifiedInitiatorAuth(subjects) {
   return async (request) => {
     const token = extractBearerToken(request.headers.get("authorization"));

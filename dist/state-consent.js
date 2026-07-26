@@ -1,8 +1,8 @@
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/state-consent-tool.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-consent-tool.ts
 import { defineTool } from "eve/tools";
 import { always } from "eve/tools/approval";
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/state-consent-envelope.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-consent-envelope.ts
 import { z } from "zod";
 var REQUEST_STATE_CONSENT_TOOL_NAME = "request_state_consent";
 var consentPartySchema = z.object({
@@ -21,7 +21,7 @@ function parseConsentEnvelope(value) {
   return result.success ? result.data : null;
 }
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/state-consent-tool.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-consent-tool.ts
 function createRequestStateConsentTool() {
   return defineTool({
     description: "Request the consumer's consent before using an external-state capability that " + "resolved `consent_required`. Call this with the exact envelope the state error " + "returned (bindingId, declarationName, resourceName, party). The consumer is asked " + "to Allow or Deny; on Allow the capability is granted and you should retry the " + "original state operation. Do not fabricate the envelope — use the one the state " + "tool gave you.",
@@ -32,9 +32,92 @@ function createRequestStateConsentTool() {
     approval: always()
   });
 }
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/state-files.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/runtime-credential.ts
+var VERCEL_OIDC_HEADER = "x-zo-vercel-oidc";
+var VERCEL_DEPLOYMENT_HINT_HEADER = "x-zo-vercel-deployment-id";
+var LOCAL_AGENT_HEADER = "x-zo-local-agent";
+var AGENT_TOKEN_HEADER = "x-zo-agent-token";
+var ALL_CREDENTIAL_HEADERS = [
+  VERCEL_OIDC_HEADER,
+  VERCEL_DEPLOYMENT_HINT_HEADER,
+  LOCAL_AGENT_HEADER,
+  AGENT_TOKEN_HEADER
+];
+function invocationContextHeaders() {
+  const holder = globalThis[Symbol.for("@vercel/request-context")];
+  if (typeof holder !== "object" || holder === null)
+    return null;
+  const get = holder.get;
+  if (typeof get !== "function")
+    return null;
+  let ctx;
+  try {
+    ctx = get.call(holder);
+  } catch {
+    return null;
+  }
+  if (typeof ctx !== "object" || ctx === null)
+    return null;
+  const headers = ctx.headers;
+  if (typeof headers !== "object" || headers === null)
+    return null;
+  return headers;
+}
+function oidcTokenFromHeaders(headers) {
+  const token = headers["x-vercel-oidc-token"];
+  if (typeof token !== "string")
+    return;
+  const trimmed = token.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+function trimmedEnv(name) {
+  const v = process.env[name];
+  return typeof v === "string" && v.trim().length > 0 ? v.trim() : undefined;
+}
+function oidcHeaders(token) {
+  const hint = trimmedEnv("VERCEL_DEPLOYMENT_ID");
+  return {
+    [VERCEL_OIDC_HEADER]: token,
+    ...hint ? { [VERCEL_DEPLOYMENT_HINT_HEADER]: hint } : {}
+  };
+}
+function runtimeCredentialHeaders() {
+  if (trimmedEnv("ZO_RUNTIME_OIDC") !== undefined) {
+    const contextHeaders = invocationContextHeaders();
+    if (contextHeaders) {
+      const invocation = oidcTokenFromHeaders(contextHeaders);
+      if (invocation)
+        return oidcHeaders(invocation);
+    } else {
+      const sandbox = trimmedEnv("VERCEL_OIDC_TOKEN");
+      if (sandbox)
+        return oidcHeaders(sandbox);
+    }
+  }
+  const legacy = trimmedEnv("ZO_AGENT_TOKEN");
+  if (legacy)
+    return { [AGENT_TOKEN_HEADER]: legacy };
+  const local = trimmedEnv("ZO_LOCAL_AGENT_ID");
+  if (local)
+    return { [LOCAL_AGENT_HEADER]: local };
+  return {};
+}
+function applyRuntimeCredentialHeaders(headers, explicitAgentToken) {
+  for (const name of ALL_CREDENTIAL_HEADERS)
+    headers.delete(name);
+  const ambient = runtimeCredentialHeaders();
+  if (Object.keys(ambient).length > 0) {
+    for (const [name, value] of Object.entries(ambient))
+      headers.set(name, value);
+    return;
+  }
+  const legacy = typeof explicitAgentToken === "string" ? explicitAgentToken.trim() : "";
+  if (legacy.length > 0)
+    headers.set(AGENT_TOKEN_HEADER, legacy);
+}
+
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-files.ts
 var STATE_FILES_HANDLE_PATH = "/state/handles";
-var ZO_AGENT_TOKEN_HEADER = "x-zo-agent-token";
 var ZO_EVE_SESSION_HEADER = "x-zo-eve-session";
 var ZO_SESSION_CAPABILITY_HEADER = "x-zo-session-capability";
 
@@ -136,9 +219,7 @@ function joinUrlPath(basePath, childPath) {
 function buildStateFilesHandleHeaders(options) {
   const headers = createHeaders(options.headers);
   headers.set("content-type", "application/json");
-  if (options.agentToken !== undefined) {
-    headers.set(ZO_AGENT_TOKEN_HEADER, options.agentToken);
-  }
+  applyRuntimeCredentialHeaders(headers, options.agentToken);
   if (options.eveSessionKey !== undefined) {
     headers.set(ZO_EVE_SESSION_HEADER, options.eveSessionKey);
   }
@@ -219,9 +300,8 @@ function readString(record, key) {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/state-sandbox.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-sandbox.ts
 var STATE_SANDBOX_HANDLE_PATH = "/state/handles";
-var ZO_AGENT_TOKEN_HEADER2 = "x-zo-agent-token";
 var ZO_EVE_SESSION_HEADER2 = "x-zo-eve-session";
 var ZO_SESSION_CAPABILITY_HEADER2 = "x-zo-session-capability";
 var STATE_SANDBOX_HANDLE_ERROR_BRAND = Symbol.for("@zocomputer/agent-sdk/StateSandboxHandleError");
@@ -333,9 +413,7 @@ function joinUrlPath2(basePath, childPath) {
 function buildStateSandboxHandleHeaders(options) {
   const headers = createHeaders2(options.headers);
   headers.set("content-type", "application/json");
-  if (options.agentToken !== undefined) {
-    headers.set(ZO_AGENT_TOKEN_HEADER2, options.agentToken);
-  }
+  applyRuntimeCredentialHeaders(headers, options.agentToken);
   if (options.eveSessionKey !== undefined) {
     headers.set(ZO_EVE_SESSION_HEADER2, options.eveSessionKey);
   }
@@ -428,7 +506,7 @@ function readString2(record, key) {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-// ../../../../../tmp/agent-sdk-mirror-8osWcm/repo/src/state-consent-wrapper.ts
+// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-consent-wrapper.ts
 function buildConsentSteer(envelope) {
   return [
     `Using "${envelope.resourceName}" needs the user's consent first.`,

@@ -10,7 +10,11 @@ import {
   ambientSessionCapability,
   ambientSessionParent,
 } from "./ambient";
-import { requestScratchSandboxAccess } from "./api-client";
+import {
+  requestScratchSandboxAccess,
+  requestSnapshotPrewarm,
+  SandboxBrokerError,
+} from "./api-client";
 import { type SshSandboxAccess, sshSandboxSession } from "./ssh-session";
 import { type DaytonaSessionMetadata, readSandboxId } from "./pure";
 
@@ -31,6 +35,22 @@ import { type DaytonaSessionMetadata, readSandboxId } from "./pure";
 
 /** Backend name; participates in eve's reconnect-state matching. */
 const BACKEND_NAME = "zo";
+
+/**
+ * Whether a prewarm failure should FAIL the build (rethrow) vs. degrade (log +
+ * continue). Fatal is NARROW: only a request-CONTENT error — 400 (a bad seed
+ * path / malformed body) or 422 — a real authoring bug that every retry repeats.
+ * Everything else degrades so the deploy still ships (box boots from the base
+ * snapshot, no skills, until a later prewarm succeeds): AUTH failures (401/403)
+ * are the missing/blank build-time `ZO_AGENT_TOKEN` config gap — infrastructure,
+ * not a code bug — plus throttles (429), 5xx, and network errors with no broker
+ * response. Getting this wrong bricks every deploy on a creds/infra blip, which
+ * is exactly what the no-op prewarm never did.
+ */
+function isFatalPrewarmError(error: unknown): boolean {
+  if (!(error instanceof SandboxBrokerError)) return false; // network/parse → infra
+  return error.status === 400 || error.status === 422;
+}
 
 export interface ZoBackendOptions {
   /** Control-plane API base URL the runtime calls (e.g. http://api.zo.localhost:4000). */
@@ -72,7 +92,7 @@ export function zoBackend(
       // send the SAME string. eve hands the backend TWO ids: `input.sessionKey`
       // is eve's WRAPPED internal key (`eve-sbx-ses-<backend>-<scope>-<sessionId>
       // -<nodeId>`), while `input.tags.sessionId` is the RAW eve session id
-      // (`wrun_…`). The Save flush channel (apps/local-builder-agent's flush.ts)
+      // (`wrun_…`). The Save flush channel (apps/builder-agent's flush.ts)
       // only has the raw id and sends THAT, as does the git-remote/AgentWorkspace
       // path — so we must send the raw id here too, or the runtime and the flush
       // provision two separate sandboxes and Save promotes an empty seed tree
@@ -205,8 +225,43 @@ export function zoBackend(
       });
     },
 
-    prewarm(_input: SandboxBackendPrewarmInput): Promise<{ reused: boolean }> {
-      return Promise.resolve({ reused: false });
+    // Build-time half of eve's two-phase contract: POST the compiled skill seed
+    // files to apps/api, which bakes them into a per-agent Daytona snapshot the
+    // runtime `create` path boots the box from. The runtime holds no Daytona key,
+    // so — like `create` — the control plane does the provider work; we just hand
+    // it the files, authenticated by ZO_AGENT_TOKEN. eve's `seedFiles.content` is
+    // `string | Buffer`; we base64-encode BOTH so the bytes survive the JSON hop
+    // losslessly — a binary skill asset (image, compiled file) would be corrupted
+    // by a utf8 decode, and the snapshot name hashes over these exact bytes.
+    //
+    // eve runs this during `eve build` (the Vercel build container) and treats a
+    // THROW as a fatal build error. Skill-baking is a runtime optimization, not a
+    // build gate: an INFRASTRUCTURE failure (control plane unreachable, a 5xx, a
+    // throttle, or missing build-time creds) must NOT brick every deploy — log it
+    // and return `{ reused: false }`, and the box degrades to the base snapshot
+    // (no skills) until a later prewarm succeeds (see createSandbox's per-agent
+    // fallback). Only a genuine client-contract 4xx (a malformed request we'd
+    // never fix by retrying) is rethrown, so a real bug still fails loudly.
+    async prewarm(input: SandboxBackendPrewarmInput): Promise<{ reused: boolean }> {
+      try {
+        return await requestSnapshotPrewarm({
+          apiBaseUrl: options.apiBaseUrl,
+          seedFiles: input.seedFiles.map((file) => ({
+            path: file.path,
+            contentBase64: (typeof file.content === "string"
+              ? Buffer.from(file.content, "utf8")
+              : file.content
+            ).toString("base64"),
+          })),
+        });
+      } catch (error) {
+        if (isFatalPrewarmError(error)) throw error;
+        console.warn(
+          "[zoBackend.prewarm] skill snapshot prewarm failed (infrastructure); the sandbox will boot from the base snapshot without baked skills until a later prewarm succeeds:",
+          error instanceof Error ? error.message : error,
+        );
+        return { reused: false };
+      }
     },
   };
 }

@@ -8,6 +8,6 @@
 
 > **StateFilesEngine** = `"zo-blob-r2"`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:12](https://github.com/zocomputer/zov2-code/blob/48650141bb7b851495928e6463ae438988b79a49/packages/agent-sdk/src/state-files.ts#L12)
+Defined in: [packages/agent-sdk/src/state-files.ts:24](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-files.ts#L24)
 
 Cloud object-store engine backed by Cloudflare R2.

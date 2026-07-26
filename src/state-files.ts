@@ -1,6 +1,18 @@
 /** Runtime client contract for the external-state `files` interface. */
 
 import { parseConsentEnvelope, type StateConsentEnvelope } from "./state-consent-envelope";
+import { applyRuntimeCredentialHeaders } from "./runtime-credential";
+
+// Re-exported so the seed's lesson-client (which imports from
+// `@zocomputer/agent-sdk/state-files`) reaches the shared OIDC-first credential
+// resolver through its existing import surface.
+export {
+  applyRuntimeCredentialHeaders,
+  runtimeCredentialHeaders,
+  ALL_CREDENTIAL_HEADERS,
+  VERCEL_OIDC_HEADER,
+  LOCAL_AGENT_HEADER,
+} from "./runtime-credential";
 
 /** Access mode requested for a state-files binding: read-only or read-write. */
 export type StateFilesAccess = "r" | "rw";
@@ -438,9 +450,9 @@ function joinUrlPath(basePath: string, childPath: string): string {
 function buildStateFilesHandleHeaders(options: RequestStateFilesHandleOptions): Headers {
   const headers = createHeaders(options.headers);
   headers.set("content-type", "application/json");
-  if (options.agentToken !== undefined) {
-    headers.set(ZO_AGENT_TOKEN_HEADER, options.agentToken);
-  }
+  // OIDC-first ambient credential; a caller-threaded `agentToken` rides only as
+  // the legacy fallback when no ambient credential resolves (tests / non-OIDC).
+  applyRuntimeCredentialHeaders(headers, options.agentToken);
   if (options.eveSessionKey !== undefined) {
     headers.set(ZO_EVE_SESSION_HEADER, options.eveSessionKey);
   }

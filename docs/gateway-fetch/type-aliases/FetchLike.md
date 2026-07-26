@@ -8,6 +8,6 @@
 
 > **FetchLike** = *typeof* `globalThis.fetch`
 
-Defined in: [packages/runtime-ai/src/stream-guards.ts:21](https://github.com/zocomputer/zov2-code/blob/48650141bb7b851495928e6463ae438988b79a49/packages/runtime-ai/src/stream-guards.ts#L21)
+Defined in: [packages/runtime-ai/src/stream-guards.ts:21](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/runtime-ai/src/stream-guards.ts#L21)
 
 The full global fetch type, as the AI SDK's gateway provider expects.

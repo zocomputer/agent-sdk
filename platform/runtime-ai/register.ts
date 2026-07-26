@@ -26,6 +26,6 @@ import { withValidatedCompactionProvider } from "./validated-compaction";
 // modules instead: `createGateway(zoGatewaySettings())` (gateway-config) +
 // `withValidatedCompactionProvider` + `installZoDefaultProvider`
 // (provider-slot), keeping the `ai` import where eve externalizes it. See
-// apps/local-builder-agent/lib/register.ts.
+// apps/builder-agent/lib/register.ts.
 
 installZoDefaultProvider(withValidatedCompactionProvider(zoGateway()));

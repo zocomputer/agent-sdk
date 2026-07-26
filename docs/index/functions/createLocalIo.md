@@ -8,7 +8,7 @@
 
 > **createLocalIo**(`root`, `abortSignal?`): [`WorkspaceIO`](../interfaces/WorkspaceIO.md)
 
-Defined in: [packages/agent-sdk/src/workspace-io.ts:145](https://github.com/zocomputer/zov2-code/blob/48650141bb7b851495928e6463ae438988b79a49/packages/agent-sdk/src/workspace-io.ts#L145)
+Defined in: [packages/agent-sdk/src/workspace-io.ts:145](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/workspace-io.ts#L145)
 
 The local backend: node:fs against the harness process's own disk.
 
