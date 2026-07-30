@@ -6,7 +6,7 @@
 
 # Interface: RequestStateSandboxHandleOptions
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:115](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L115)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:115](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L115)
 
 Options for requesting a state sandbox handle from the runtime broker.
 Specifies the HTTP client, API base URL, state declaration details, and optional auth credentials.
@@ -17,7 +17,7 @@ Specifies the HTTP client, API base URL, state declaration details, and optional
 
 > `readonly` **access**: [`StateSandboxAccess`](../type-aliases/StateSandboxAccess.md)
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:120](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L120)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:120](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L120)
 
 ***
 
@@ -25,7 +25,7 @@ Defined in: [packages/agent-sdk/src/state-sandbox.ts:120](https://github.com/zoc
 
 > `readonly` `optional` **agentToken?**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:122](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L122)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:122](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L122)
 
 Agent bearer token sent to the runtime broker as `x-zo-agent-token`.
 
@@ -35,7 +35,7 @@ Agent bearer token sent to the runtime broker as `x-zo-agent-token`.
 
 > `readonly` **apiBaseUrl**: `string` \| `URL`
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:117](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L117)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:117](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L117)
 
 ***
 
@@ -43,7 +43,7 @@ Defined in: [packages/agent-sdk/src/state-sandbox.ts:117](https://github.com/zoc
 
 > `readonly` **declarationName**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:118](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L118)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:118](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L118)
 
 ***
 
@@ -51,7 +51,7 @@ Defined in: [packages/agent-sdk/src/state-sandbox.ts:118](https://github.com/zoc
 
 > `readonly` `optional` **eveSessionKey?**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:124](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L124)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:124](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L124)
 
 eve session key sent as `x-zo-eve-session`; the route derives resolver session identity from auth context.
 
@@ -61,7 +61,7 @@ eve session key sent as `x-zo-eve-session`; the route derives resolver session i
 
 > `readonly` **fetch**: [`StateSandboxHandleFetch`](StateSandboxHandleFetch.md)
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:116](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L116)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:116](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L116)
 
 ***
 
@@ -69,7 +69,7 @@ Defined in: [packages/agent-sdk/src/state-sandbox.ts:116](https://github.com/zoc
 
 > `readonly` `optional` **headers?**: [`StateSandboxHeadersInit`](../type-aliases/StateSandboxHeadersInit.md)
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:134](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L134)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:134](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L134)
 
 Extra headers; cannot override the SDK-managed content type or Zo auth headers.
 
@@ -79,7 +79,7 @@ Extra headers; cannot override the SDK-managed content type or Zo auth headers.
 
 > `readonly` **interface**: [`StateSandboxInterface`](../type-aliases/StateSandboxInterface.md)
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:119](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L119)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:119](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L119)
 
 ***
 
@@ -87,7 +87,7 @@ Defined in: [packages/agent-sdk/src/state-sandbox.ts:119](https://github.com/zoc
 
 > `readonly` `optional` **sessionCapability?**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:126](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L126)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:126](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L126)
 
 Opaque trusted-channel capability sent as `x-zo-session-capability`.
 
@@ -97,7 +97,7 @@ Opaque trusted-channel capability sent as `x-zo-session-capability`.
 
 > `readonly` `optional` **suggestedDefaults?**: [`StateSandboxSuggestedDefaults`](StateSandboxSuggestedDefaults.md)
 
-Defined in: [packages/agent-sdk/src/state-sandbox.ts:132](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sandbox.ts#L132)
+Defined in: [packages/agent-sdk/src/state-sandbox.ts:132](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sandbox.ts#L132)
 
 Declaration defaults from `defineExternalState`. The sandbox client sends
 `engine: "sandbox-daytona"` by default so unbound exec declarations do

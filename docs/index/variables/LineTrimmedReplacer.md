@@ -8,6 +8,6 @@
 
 > `const` **LineTrimmedReplacer**: [`Replacer`](../type-aliases/Replacer.md)
 
-Defined in: [packages/agent-sdk/src/edit-match.ts:101](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/edit-match.ts#L101)
+Defined in: [packages/agent-sdk/src/edit-match.ts:101](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/edit-match.ts#L101)
 
 Per-line trim-equality over a sliding window; yields the exact original span.

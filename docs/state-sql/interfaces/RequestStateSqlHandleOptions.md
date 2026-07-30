@@ -6,7 +6,7 @@
 
 # Interface: RequestStateSqlHandleOptions
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:145](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L145)
+Defined in: [packages/agent-sdk/src/state-sql.ts:145](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L145)
 
 Options for requesting a SQL handle from the runtime broker.
 
@@ -16,7 +16,7 @@ Options for requesting a SQL handle from the runtime broker.
 
 > `readonly` **access**: [`StateSqlAccess`](../type-aliases/StateSqlAccess.md)
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:149](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L149)
+Defined in: [packages/agent-sdk/src/state-sql.ts:149](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L149)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:149](https://github.com/zocompu
 
 > `readonly` `optional` **agentToken?**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:150](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L150)
+Defined in: [packages/agent-sdk/src/state-sql.ts:150](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L150)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:150](https://github.com/zocompu
 
 > `readonly` **apiBaseUrl**: `string` \| `URL`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:147](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L147)
+Defined in: [packages/agent-sdk/src/state-sql.ts:147](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L147)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:147](https://github.com/zocompu
 
 > `readonly` **declarationName**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:148](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L148)
+Defined in: [packages/agent-sdk/src/state-sql.ts:148](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L148)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:148](https://github.com/zocompu
 
 > `readonly` `optional` **eveSessionKey?**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:151](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L151)
+Defined in: [packages/agent-sdk/src/state-sql.ts:151](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L151)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:151](https://github.com/zocompu
 
 > `readonly` **fetch**: [`StateSqlFetch`](StateSqlFetch.md)
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:146](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L146)
+Defined in: [packages/agent-sdk/src/state-sql.ts:146](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L146)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:146](https://github.com/zocompu
 
 > `readonly` `optional` **requestTimeoutMs?**: `number`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:154](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L154)
+Defined in: [packages/agent-sdk/src/state-sql.ts:154](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L154)
 
 Maximum time to wait for the control-plane broker.
 
@@ -74,7 +74,7 @@ Maximum time to wait for the control-plane broker.
 
 > `readonly` `optional` **sessionCapability?**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:152](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L152)
+Defined in: [packages/agent-sdk/src/state-sql.ts:152](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L152)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:152](https://github.com/zocompu
 
 > `readonly` `optional` **suggestedDefaults?**: `object`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:155](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L155)
+Defined in: [packages/agent-sdk/src/state-sql.ts:155](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L155)
 
 #### engine?
 

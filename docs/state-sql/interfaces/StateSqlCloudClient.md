@@ -6,7 +6,7 @@
 
 # Interface: StateSqlCloudClient
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:126](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L126)
+Defined in: [packages/agent-sdk/src/state-sql.ts:126](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L126)
 
 Injectable subset of Turso's fetch-only serverless client.
 
@@ -16,7 +16,7 @@ Injectable subset of Turso's fetch-only serverless client.
 
 > **batch**(`statements`, `options`): `Promise`\<readonly [`StateSqlCloudResult`](StateSqlCloudResult.md)[]\>
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:133](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L133)
+Defined in: [packages/agent-sdk/src/state-sql.ts:133](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L133)
 
 Executes an atomic, ordered statement batch against Turso Cloud.
 
@@ -46,7 +46,7 @@ Executes an atomic, ordered statement batch against Turso Cloud.
 
 > **close**(): `void`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:141](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L141)
+Defined in: [packages/agent-sdk/src/state-sql.ts:141](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L141)
 
 Releases resources held by the provider client.
 
@@ -60,7 +60,7 @@ Releases resources held by the provider client.
 
 > **execute**(`statement`): `Promise`\<[`StateSqlCloudResult`](StateSqlCloudResult.md)\>
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:128](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L128)
+Defined in: [packages/agent-sdk/src/state-sql.ts:128](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L128)
 
 Executes one statement against Turso Cloud.
 

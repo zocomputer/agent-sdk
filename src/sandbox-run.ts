@@ -12,6 +12,7 @@ import {
   type RunResult,
   type StartCommandOptions,
 } from "./run";
+import { StateSandboxHandleError } from "./state-sandbox";
 import { relativizeWithin, resolveWithin } from "./workspace";
 import type { IoToolContext, SandboxSessionLike } from "./workspace-io";
 
@@ -338,6 +339,10 @@ export function createSandboxRunner(opts: {
           timedOut,
         };
       } catch (err) {
+        // A broker refusal is not a shell spawn failure. Preserve its typed
+        // envelope so the model-facing tool wrapper can turn consent_required
+        // into the approval-rail steer; other broker failures remain errors.
+        if (err instanceof StateSandboxHandleError) throw err;
         // Spawn/transport failure (or a backend whose wait() rejects on
         // kill): host-runner parity — exitCode null, the message appended to
         // stderr. A timeout kill carries no message (the flag says it all).

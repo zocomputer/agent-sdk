@@ -8,7 +8,7 @@
 
 > **renderTruncationMarker**(`opts`): `string`
 
-Defined in: [packages/agent-sdk/src/bounded-output.ts:46](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/bounded-output.ts#L46)
+Defined in: [packages/agent-sdk/src/bounded-output.ts:46](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/bounded-output.ts#L46)
 
 Render the in-text truncation marker for a bounded capture. Exported so
 runners that assemble `head + marker + tail` themselves (the sandbox

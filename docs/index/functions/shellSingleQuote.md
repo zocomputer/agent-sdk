@@ -8,7 +8,7 @@
 
 > **shellSingleQuote**(`value`): `string`
 
-Defined in: [packages/agent-sdk/src/sandbox-io.ts:37](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/sandbox-io.ts#L37)
+Defined in: [packages/agent-sdk/src/sandbox-io.ts:37](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-io.ts#L37)
 
 POSIX single-quoting for splicing untrusted strings into a shell command.
 

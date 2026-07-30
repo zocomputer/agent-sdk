@@ -8,7 +8,7 @@
 
 > `const` **PPTX\_SLIDE\_CAP**: `200` = `200`
 
-Defined in: [packages/agent-sdk/src/extract/pptx.ts:27](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/extract/pptx.ts#L27)
+Defined in: [packages/agent-sdk/src/extract/pptx.ts:27](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/extract/pptx.ts#L27)
 
 Extraction slide cap. Read's view budget paginates the text; this bounds
 the extraction work itself. `slides` still reports the true total.

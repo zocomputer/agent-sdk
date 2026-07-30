@@ -8,7 +8,7 @@
 
 > **communicationSection**(`opts?`): [`PromptSection`](../interfaces/PromptSection.md)
 
-Defined in: [packages/agent-sdk/src/instructions.ts:298](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/instructions.ts#L298)
+Defined in: [packages/agent-sdk/src/instructions.ts:298](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/instructions.ts#L298)
 
 The reporting-contract section: lead with the outcome, write tightly and
 concretely, take a position, structure deliberately, report-don't-fix when

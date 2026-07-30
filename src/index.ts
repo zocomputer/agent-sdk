@@ -40,6 +40,10 @@ import { createWriteTool } from "./tools/write";
 import { createReadWorkspace, createWorkspace } from "./workspace";
 import { sandboxIoProvider, type SandboxIoOptions } from "./sandbox-io";
 import { sandboxRunnerProvider } from "./sandbox-run";
+import {
+  withStateSandboxConsent,
+  withStateSandboxTaskConsent,
+} from "./sandbox-tool-consent";
 
 // Hosted-first composition: every effect resolves the calling session's
 // sandbox instead of assuming the eve process shares the workspace filesystem.
@@ -165,11 +169,13 @@ export function createSandboxFileTools(options: SandboxFileToolsOptions) {
       : {}),
     spillDir: options.spillDir,
   });
-  const registry: TaskRegistry = createTaskRegistry({
-    storePath:
-      options.taskStorePath ??
-      join(tmpdir(), "agent-sdk", `sandbox-tasks-${process.pid}.json`),
-  });
+  const registry: TaskRegistry = withStateSandboxTaskConsent(
+    createTaskRegistry({
+      storePath:
+        options.taskStorePath ??
+        join(tmpdir(), "agent-sdk", `sandbox-tasks-${process.pid}.json`),
+    }),
+  );
   const backgroundables: readonly BackgroundableOp[] = [createBashOp(runner)];
   const taskTools = buildTasksToolset({ registry, backgroundables });
   if (taskTools === null) {
@@ -207,38 +213,44 @@ export function createSandboxFileTools(options: SandboxFileToolsOptions) {
     /** The resolved look oracle (`null` when `mediaOracle` wasn't set) — same contract as `Stdlib.mediaOracle`. */
     mediaOracle: oracle,
     tools: {
-      read: createReadTool({
-        workspace: readWorkspace,
-        noun,
-        io,
-        dirConventions,
-        ...(readPathHint !== undefined ? { pathHint: readPathHint } : {}),
-        ...(readImageHint !== undefined
-          ? { imageUnavailableHint: readImageHint }
-          : {}),
-        ...(readMediaHint !== undefined
-          ? { mediaUnavailableHint: readMediaHint }
-          : {}),
-        ...(readOversizeHint !== undefined ? { oversizeHint: readOversizeHint } : {}),
-      }),
-      edit: createEditTool({ workspace, noun, io }),
-      write: createWriteTool({ workspace, noun, io }),
-      glob: createGlobTool({ workspace, noun, io }),
-      grep: createGrepTool({
-        workspace: readWorkspace,
-        noun,
-        io,
-        ...(readPathHint !== undefined ? { pathHint: readPathHint } : {}),
-        ...(options.spillDir !== undefined ? { spillDir: options.spillDir } : {}),
-      }),
-      bash: createBashTool({
-        workdir: workspace.root,
-        runner,
-        registry,
-        noun,
-        interactiveHint: options.bashInteractiveHint,
-        execEnv: "sandbox",
-      }),
+      read: withStateSandboxConsent(
+        createReadTool({
+          workspace: readWorkspace,
+          noun,
+          io,
+          dirConventions,
+          ...(readPathHint !== undefined ? { pathHint: readPathHint } : {}),
+          ...(readImageHint !== undefined
+            ? { imageUnavailableHint: readImageHint }
+            : {}),
+          ...(readMediaHint !== undefined
+            ? { mediaUnavailableHint: readMediaHint }
+            : {}),
+          ...(readOversizeHint !== undefined ? { oversizeHint: readOversizeHint } : {}),
+        }),
+      ),
+      edit: withStateSandboxConsent(createEditTool({ workspace, noun, io })),
+      write: withStateSandboxConsent(createWriteTool({ workspace, noun, io })),
+      glob: withStateSandboxConsent(createGlobTool({ workspace, noun, io })),
+      grep: withStateSandboxConsent(
+        createGrepTool({
+          workspace: readWorkspace,
+          noun,
+          io,
+          ...(readPathHint !== undefined ? { pathHint: readPathHint } : {}),
+          ...(options.spillDir !== undefined ? { spillDir: options.spillDir } : {}),
+        }),
+      ),
+      bash: withStateSandboxConsent(
+        createBashTool({
+          workdir: workspace.root,
+          runner,
+          registry,
+          noun,
+          interactiveHint: options.bashInteractiveHint,
+          execEnv: "sandbox",
+        }),
+      ),
       tasks: createTasksTools({ registry, backgroundables }),
       todo: createTodoTool(),
       webfetch: createWebFetchTool({
@@ -252,13 +264,15 @@ export function createSandboxFileTools(options: SandboxFileToolsOptions) {
       }),
       ...(oracle !== null
         ? {
-            look: createLookTool({
-              workspace: readWorkspace,
-              noun,
-              oracle,
-              io,
-              ...(readPathHint !== undefined ? { pathHint: readPathHint } : {}),
-            }),
+            look: withStateSandboxConsent(
+              createLookTool({
+                workspace: readWorkspace,
+                noun,
+                oracle,
+                io,
+                ...(readPathHint !== undefined ? { pathHint: readPathHint } : {}),
+              }),
+            ),
           }
         : {}),
     },

@@ -1,7 +1,7 @@
-// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-sql.ts
+// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/state-sql.ts
 import { Session as TursoSession } from "@tursodatabase/serverless";
 
-// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/runtime-credential.ts
+// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/runtime-credential.ts
 var VERCEL_OIDC_HEADER = "x-zo-vercel-oidc";
 var VERCEL_DEPLOYMENT_HINT_HEADER = "x-zo-vercel-deployment-id";
 var LOCAL_AGENT_HEADER = "x-zo-local-agent";
@@ -85,7 +85,7 @@ function applyRuntimeCredentialHeaders(headers, explicitAgentToken) {
     headers.set(AGENT_TOKEN_HEADER, legacy);
 }
 
-// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-sql.ts
+// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/state-sql.ts
 class StateSqlError extends Error {
   code;
   retryable;

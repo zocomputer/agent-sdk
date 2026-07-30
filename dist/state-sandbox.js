@@ -1,4 +1,4 @@
-// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-consent-envelope.ts
+// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/state-consent-envelope.ts
 import { z } from "zod";
 var consentPartySchema = z.object({
   handle: z.string().min(1),
@@ -16,7 +16,7 @@ function parseConsentEnvelope(value) {
   return result.success ? result.data : null;
 }
 
-// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/runtime-credential.ts
+// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/runtime-credential.ts
 var VERCEL_OIDC_HEADER = "x-zo-vercel-oidc";
 var VERCEL_DEPLOYMENT_HINT_HEADER = "x-zo-vercel-deployment-id";
 var LOCAL_AGENT_HEADER = "x-zo-local-agent";
@@ -99,7 +99,7 @@ function applyRuntimeCredentialHeaders(headers, explicitAgentToken) {
   if (legacy.length > 0)
     headers.set(AGENT_TOKEN_HEADER, legacy);
 }
-// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-files.ts
+// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/state-files.ts
 function normalizeStateFilePath(path) {
   if (path.length === 0) {
     throw new Error("state file path must not be empty");
@@ -114,7 +114,7 @@ function normalizeStateFilePath(path) {
   return path;
 }
 
-// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/src/state-sandbox.ts
+// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/state-sandbox.ts
 var STATE_SANDBOX_HANDLE_PATH = "/state/handles";
 var ZO_AGENT_TOKEN_HEADER = "x-zo-agent-token";
 var ZO_EVE_SESSION_HEADER = "x-zo-eve-session";

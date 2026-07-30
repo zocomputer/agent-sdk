@@ -6,7 +6,7 @@
 
 # Interface: CreateStateSqlClientOptions
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:252](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L252)
+Defined in: [packages/agent-sdk/src/state-sql.ts:252](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L252)
 
 Options for a refreshing, provider-neutral SQL client.
 
@@ -16,7 +16,7 @@ Options for a refreshing, provider-neutral SQL client.
 
 > `readonly` `optional` **createCloudClient?**: (`handle`) => [`StateSqlCloudClient`](StateSqlCloudClient.md)
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:259](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L259)
+Defined in: [packages/agent-sdk/src/state-sql.ts:259](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L259)
 
 Overrides construction of the Turso Cloud client.
 
@@ -36,7 +36,7 @@ Overrides construction of the Turso Cloud client.
 
 > `readonly` **fetch**: [`StateSqlFetch`](StateSqlFetch.md)
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:255](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L255)
+Defined in: [packages/agent-sdk/src/state-sql.ts:255](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L255)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:255](https://github.com/zocompu
 
 > `readonly` **loadHandle**: () => `Promise`\<[`StateSqlHandle`](../type-aliases/StateSqlHandle.md)\>
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:254](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L254)
+Defined in: [packages/agent-sdk/src/state-sql.ts:254](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L254)
 
 Loads or refreshes the current provider handle.
 
@@ -58,7 +58,7 @@ Loads or refreshes the current provider handle.
 
 > `readonly` `optional` **localRequestAuth?**: () => [`StateSqlLocalRequestAuth`](StateSqlLocalRequestAuth.md)
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:257](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L257)
+Defined in: [packages/agent-sdk/src/state-sql.ts:257](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L257)
 
 Supplies the identity that authenticated a brokered local SQL handle.
 
@@ -72,7 +72,7 @@ Supplies the identity that authenticated a brokered local SQL handle.
 
 > `readonly` `optional` **now?**: () => `Date`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:261](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L261)
+Defined in: [packages/agent-sdk/src/state-sql.ts:261](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L261)
 
 Supplies the current time for handle-expiry decisions.
 
@@ -86,7 +86,7 @@ Supplies the current time for handle-expiry decisions.
 
 > `readonly` `optional` **refreshWindowMs?**: `number`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:262](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L262)
+Defined in: [packages/agent-sdk/src/state-sql.ts:262](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L262)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:262](https://github.com/zocompu
 
 > `readonly` `optional` **requestTimeoutMs?**: `number`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:268](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/state-sql.ts#L268)
+Defined in: [packages/agent-sdk/src/state-sql.ts:268](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L268)
 
 Maximum wall-clock time for one provider SQL operation when explicitly
 overridden. Defaults are provider-specific because local execution also

@@ -8,7 +8,7 @@
 
 > **createReadWorkspace**(`root`, `additionalRoots`): [`Workspace`](../interfaces/Workspace.md)
 
-Defined in: [packages/agent-sdk/src/workspace.ts:57](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/workspace.ts#L57)
+Defined in: [packages/agent-sdk/src/workspace.ts:57](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/workspace.ts#L57)
 
 Build a read-only path resolver with one workspace root plus explicit
 absolute roots. Relative paths still resolve from the workspace. Consumers

@@ -1,4 +1,4 @@
-// ../../../../../tmp/agent-sdk-mirror-xS96QD/repo/platform/runtime-ai/stream-guards.ts
+// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/platform/runtime-ai/stream-guards.ts
 var DEFAULT_STREAM_GUARDS = {
   firstByteMs: 60000,
   idleMs: 180000

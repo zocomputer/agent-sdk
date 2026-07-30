@@ -8,6 +8,6 @@
 
 > **CompletionPolicyV1** = \{ `kind`: `"optional"`; \} \| \{ `kind`: `"required"`; \}
 
-Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:138](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/harness-protocol-v1.ts#L138)
+Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:138](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/harness-protocol-v1.ts#L138)
 
 Whether an applicable completion contract is advisory or mandatory.

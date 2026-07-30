@@ -8,7 +8,7 @@
 
 > **sandboxRunnerProvider**(`options`): [`CommandRunnerProvider`](../type-aliases/CommandRunnerProvider.md)
 
-Defined in: [packages/agent-sdk/src/sandbox-run.ts:131](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/sandbox-run.ts#L131)
+Defined in: [packages/agent-sdk/src/sandbox-run.ts:132](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-run.ts#L132)
 
 A `CommandRunnerProvider` over the session sandbox — pass as the `runner`
 option of `createBashTool`/`createBashOp` (or use `createSandboxFileTools`,

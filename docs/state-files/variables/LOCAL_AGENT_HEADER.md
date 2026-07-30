@@ -8,6 +8,6 @@
 
 > `const` **LOCAL\_AGENT\_HEADER**: `"x-zo-local-agent"` = `"x-zo-local-agent"`
 
-Defined in: [packages/agent-sdk/src/runtime-credential.ts:18](https://github.com/zocomputer/zov2-code/blob/d7d4d569bc6023570218f348a29a00c846b56892/packages/agent-sdk/src/runtime-credential.ts#L18)
+Defined in: [packages/agent-sdk/src/runtime-credential.ts:18](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/runtime-credential.ts#L18)
 
 Mirrors `@zocomputer/runtime-auth`'s `LOCAL_AGENT_HEADER`.
