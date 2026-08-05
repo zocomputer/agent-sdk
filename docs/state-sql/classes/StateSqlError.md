@@ -6,7 +6,7 @@
 
 # Class: StateSqlError
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:63](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L63)
+Defined in: [packages/agent-sdk/src/state-sql.ts:63](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L63)
 
 Typed SQL failure. Ambiguous writes are never retried by this client.
 
@@ -20,7 +20,7 @@ Typed SQL failure. Ambiguous writes are never retried by this client.
 
 > **new StateSqlError**(`code`, `message`, `retryable?`): `StateSqlError`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:67](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L67)
+Defined in: [packages/agent-sdk/src/state-sql.ts:67](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L67)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ The cause of the error.
 
 > `readonly` **code**: [`StateSqlErrorCode`](../type-aliases/StateSqlErrorCode.md)
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:64](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L64)
+Defined in: [packages/agent-sdk/src/state-sql.ts:64](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L64)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: node\_modules/.bun/typescript@6.0.3/node\_modules/typescript/lib/lib
 
 > `readonly` **retryable**: `boolean`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:65](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L65)
+Defined in: [packages/agent-sdk/src/state-sql.ts:65](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L65)
 
 ***
 

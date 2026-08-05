@@ -8,7 +8,7 @@
 
 > **zoChannelAuth**(`subjects?`): readonly `AuthFn`[]
 
-Defined in: [packages/agent-sdk/src/channel-auth.ts:85](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/channel-auth.ts#L85)
+Defined in: [packages/agent-sdk/src/channel-auth.ts:101](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/channel-auth.ts#L101)
 
 The complete channel auth walk for a Zo-hosted agent, selected by whether the
 caller-identity subjects are configured.

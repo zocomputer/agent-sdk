@@ -25,11 +25,110 @@ export const INITIATOR_HEADER = "x-zo-initiator";
 export const SESSION_CAPABILITY_HEADER = "x-zo-session-capability";
 /** Eve auth attribute used to retain the opaque session capability. */
 export const SESSION_CAPABILITY_ATTRIBUTE = "zoSessionCapability";
+/** API → hosted-channel identified-subject header. */
+export const TRUSTED_SUBJECT_HEADER = "x-zo-trusted-subject";
+/** Eve auth attribute discriminating Zo users from external principals. */
+export const TRUSTED_SUBJECT_KIND_ATTRIBUTE = "zoSubjectKind";
+/** Eve auth attribute carrying the opaque external-principal id. */
+export const EXTERNAL_PRINCIPAL_ATTRIBUTE = "zoExternalPrincipalId";
+/** Purpose-bound API ↔ generic-channel capability header. */
+export const CUSTOM_CHANNEL_CAPABILITY_HEADER = "x-zo-custom-channel-capability";
+/** Eve auth attribute retaining the opaque custom-channel capability. */
+export const CUSTOM_CHANNEL_CAPABILITY_ATTRIBUTE = "zoCustomChannelCapability";
 
 /** The initiator identity carried on `INITIATOR_HEADER`. */
 export interface InitiatorIdentity {
   readonly userId: string;
   readonly agentId: string;
+}
+
+/** Mirror of runtime-auth's API-injected turn subject. */
+export type TrustedSubjectIdentity =
+  | {
+      readonly kind: "zo_user";
+      readonly userId: string;
+      readonly agentId: string;
+    }
+  | {
+      readonly kind: "external_principal";
+      readonly externalPrincipalId: string;
+      readonly agentId: string;
+    };
+
+/** Parse the trusted-subject header; malformed or partial identities fail closed. */
+export function parseTrustedSubject(
+  value: string | null | undefined,
+): TrustedSubjectIdentity | null {
+  if (!value) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null) return null;
+  const record = parsed as Record<string, unknown>;
+  if (typeof record.agentId !== "string" || record.agentId.length === 0) return null;
+  if (
+    record.kind === "zo_user" &&
+    typeof record.userId === "string" &&
+    record.userId.length > 0
+  ) {
+    return { kind: "zo_user", userId: record.userId, agentId: record.agentId };
+  }
+  if (
+    record.kind === "external_principal" &&
+    typeof record.externalPrincipalId === "string" &&
+    record.externalPrincipalId.length > 0
+  ) {
+    return {
+      kind: "external_principal",
+      externalPrincipalId: record.externalPrincipalId,
+      agentId: record.agentId,
+    };
+  }
+  return null;
+}
+
+/** Project a trusted subject into Eve without classifying an external sender as a Zo user. */
+export function trustedSubjectSessionAuth(
+  identity: TrustedSubjectIdentity,
+  sessionCapability: string | null,
+  customChannelCapability: string | null = null,
+) {
+  const capabilityAttributes = sessionCapability === null
+    ? {}
+    : { [SESSION_CAPABILITY_ATTRIBUTE]: sessionCapability };
+  const customChannelAttributes = customChannelCapability === null
+    ? {}
+    : { [CUSTOM_CHANNEL_CAPABILITY_ATTRIBUTE]: customChannelCapability };
+  if (identity.kind === "zo_user") {
+    return {
+      principalId: identity.userId,
+      principalType: "user",
+      authenticator: "zo-subject",
+      subject: identity.userId,
+      attributes: {
+        agentId: identity.agentId,
+        [TRUSTED_SUBJECT_KIND_ATTRIBUTE]: identity.kind,
+        ...capabilityAttributes,
+        ...customChannelAttributes,
+      },
+    };
+  }
+  return {
+    principalId: identity.externalPrincipalId,
+    principalType: "service",
+    authenticator: "zo-external-principal",
+    subject: identity.externalPrincipalId,
+    attributes: {
+      agentId: identity.agentId,
+      [TRUSTED_SUBJECT_KIND_ATTRIBUTE]: identity.kind,
+      [EXTERNAL_PRINCIPAL_ATTRIBUTE]: identity.externalPrincipalId,
+      ...capabilityAttributes,
+      ...customChannelAttributes,
+    },
+  };
 }
 
 /** Parse-then-narrow the `INITIATOR_HEADER` value; `null` on absent/malformed. */

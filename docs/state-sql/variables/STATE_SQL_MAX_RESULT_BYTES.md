@@ -8,6 +8,6 @@
 
 > `const` **STATE\_SQL\_MAX\_RESULT\_BYTES**: `number`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:279](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L279)
+Defined in: [packages/agent-sdk/src/state-sql.ts:279](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L279)
 
 Maximum encoded row bytes returned by one execute or aggregate batch.

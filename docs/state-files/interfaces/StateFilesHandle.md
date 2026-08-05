@@ -6,7 +6,7 @@
 
 # Interface: StateFilesHandle
 
-Defined in: [packages/agent-sdk/src/state-files.ts:56](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L56)
+Defined in: [packages/agent-sdk/src/state-files.ts:56](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L56)
 
 Bearer-secret handle for direct object-store access.
 
@@ -20,7 +20,7 @@ debugging. Never log the full object: `credentials.secretAccessKey` and
 
 > `readonly` **access**: [`StateFilesAccess`](../type-aliases/StateFilesAccess.md)
 
-Defined in: [packages/agent-sdk/src/state-files.ts:60](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L60)
+Defined in: [packages/agent-sdk/src/state-files.ts:60](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L60)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:60](https://github.com/zocomp
 
 > `readonly` **bucketName**: `string`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:65](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L65)
+Defined in: [packages/agent-sdk/src/state-files.ts:65](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L65)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:65](https://github.com/zocomp
 
 > `readonly` **credentials**: [`StateFilesCredentials`](StateFilesCredentials.md)
 
-Defined in: [packages/agent-sdk/src/state-files.ts:67](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L67)
+Defined in: [packages/agent-sdk/src/state-files.ts:67](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L67)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:67](https://github.com/zocomp
 
 > `readonly` **declarationName**: `string`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:58](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L58)
+Defined in: [packages/agent-sdk/src/state-files.ts:58](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L58)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:58](https://github.com/zocomp
 
 > `readonly` **endpoint**: `string`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:66](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L66)
+Defined in: [packages/agent-sdk/src/state-files.ts:66](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L66)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:66](https://github.com/zocomp
 
 > `readonly` **engine**: `"zo-blob-r2"`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:61](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L61)
+Defined in: [packages/agent-sdk/src/state-files.ts:61](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L61)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:61](https://github.com/zocomp
 
 > `readonly` **handleId**: `string`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:57](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L57)
+Defined in: [packages/agent-sdk/src/state-files.ts:57](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L57)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:57](https://github.com/zocomp
 
 > `readonly` **interface**: `"files"`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:59](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L59)
+Defined in: [packages/agent-sdk/src/state-files.ts:59](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L59)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:59](https://github.com/zocomp
 
 > `readonly` **partition**: [`StateFilesPartition`](../type-aliases/StateFilesPartition.md)
 
-Defined in: [packages/agent-sdk/src/state-files.ts:64](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L64)
+Defined in: [packages/agent-sdk/src/state-files.ts:64](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L64)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: [packages/agent-sdk/src/state-files.ts:64](https://github.com/zocomp
 
 > `readonly` **stateInstanceId**: `string`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:63](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L63)
+Defined in: [packages/agent-sdk/src/state-files.ts:63](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L63)
 
 ***
 
@@ -100,4 +100,4 @@ Defined in: [packages/agent-sdk/src/state-files.ts:63](https://github.com/zocomp
 
 > `readonly` **storeId**: `string`
 
-Defined in: [packages/agent-sdk/src/state-files.ts:62](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-files.ts#L62)
+Defined in: [packages/agent-sdk/src/state-files.ts:62](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-files.ts#L62)

@@ -6,7 +6,7 @@
 
 # Interface: SandboxExecSessionLike
 
-Defined in: [packages/agent-sdk/src/sandbox-run.ts:56](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-run.ts#L56)
+Defined in: [packages/agent-sdk/src/sandbox-run.ts:56](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/sandbox-run.ts#L56)
 
 A sandbox session that can spawn long-running processes — the file-tool
 session slice plus `spawn`. Eve's `SandboxSession` satisfies it
@@ -24,7 +24,7 @@ spawn.
 
 > `readonly` **readBinaryFile**: (`options`) => `PromiseLike`\<`Uint8Array`\<`ArrayBufferLike`\> \| `null`\>
 
-Defined in: [packages/agent-sdk/src/workspace-io.ts:106](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/workspace-io.ts#L106)
+Defined in: [packages/agent-sdk/src/workspace-io.ts:106](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/workspace-io.ts#L106)
 
 Read a file's bytes; null when it doesn't exist.
 
@@ -50,7 +50,7 @@ Read a file's bytes; null when it doesn't exist.
 
 > `readonly` **run**: (`options`) => `PromiseLike`\<\{ `exitCode`: `number`; `stderr`: `string`; `stdout`: `string`; \}\>
 
-Defined in: [packages/agent-sdk/src/workspace-io.ts:115](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/workspace-io.ts#L115)
+Defined in: [packages/agent-sdk/src/workspace-io.ts:115](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/workspace-io.ts#L115)
 
 Run a shell command and wait for its completion.
 
@@ -80,7 +80,7 @@ Run a shell command and wait for its completion.
 
 > `readonly` **spawn**: (`options`) => `PromiseLike`\<[`SandboxProcessLike`](SandboxProcessLike.md)\>
 
-Defined in: [packages/agent-sdk/src/sandbox-run.ts:58](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-run.ts#L58)
+Defined in: [packages/agent-sdk/src/sandbox-run.ts:58](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/sandbox-run.ts#L58)
 
 Spawn a shell command in the sandbox and return live process handles.
 
@@ -106,7 +106,7 @@ Spawn a shell command in the sandbox and return live process handles.
 
 > `readonly` **writeBinaryFile**: (`options`) => `PromiseLike`\<`void`\>
 
-Defined in: [packages/agent-sdk/src/workspace-io.ts:110](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/workspace-io.ts#L110)
+Defined in: [packages/agent-sdk/src/workspace-io.ts:110](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/workspace-io.ts#L110)
 
 Write a file, creating parent directories and overwriting.
 

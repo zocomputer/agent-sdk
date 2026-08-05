@@ -8,7 +8,7 @@
 
 > **isVerifiedApiCaller**(`token`, `subjects`): `boolean`
 
-Defined in: [packages/agent-sdk/src/initiator-auth.ts:162](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/initiator-auth.ts#L162)
+Defined in: [packages/agent-sdk/src/initiator-auth.ts:261](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/initiator-auth.ts#L261)
 
 Whether an already-verified `token`'s `sub` matches one of the configured API
 `subjects` — i.e. the caller is Zo's API, not the agent's own current-project

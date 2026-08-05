@@ -6,7 +6,7 @@
 
 # Interface: StateSqlClient
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:242](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L242)
+Defined in: [packages/agent-sdk/src/state-sql.ts:242](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L242)
 
 High-level SQL client. The selected provider is hidden behind each refreshed handle.
 
@@ -16,7 +16,7 @@ High-level SQL client. The selected provider is hidden behind each refreshed han
 
 > **batch**(`statements`): `Promise`\<readonly [`StateSqlStatementResult`](StateSqlStatementResult.md)[]\>
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:246](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L246)
+Defined in: [packages/agent-sdk/src/state-sql.ts:246](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L246)
 
 Executes an atomic, ordered statement batch against the resolved SQL store.
 
@@ -36,7 +36,7 @@ readonly [`StateSqlStatement`](StateSqlStatement.md)[]
 
 > **dispose**(): `void`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:248](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L248)
+Defined in: [packages/agent-sdk/src/state-sql.ts:248](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L248)
 
 Releases resources held by the current provider client.
 
@@ -50,7 +50,7 @@ Releases resources held by the current provider client.
 
 > **execute**(`statement`): `Promise`\<[`StateSqlStatementResult`](StateSqlStatementResult.md)\>
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:244](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L244)
+Defined in: [packages/agent-sdk/src/state-sql.ts:244](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L244)
 
 Executes one statement against the resolved SQL store.
 

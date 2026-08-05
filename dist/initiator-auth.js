@@ -1,7 +1,69 @@
-// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/initiator-auth.ts
+// ../../../../../tmp/agent-sdk-mirror-yaCUXV/repo/src/initiator-auth.ts
 var INITIATOR_HEADER = "x-zo-initiator";
 var SESSION_CAPABILITY_HEADER = "x-zo-session-capability";
 var SESSION_CAPABILITY_ATTRIBUTE = "zoSessionCapability";
+var TRUSTED_SUBJECT_HEADER = "x-zo-trusted-subject";
+var TRUSTED_SUBJECT_KIND_ATTRIBUTE = "zoSubjectKind";
+var EXTERNAL_PRINCIPAL_ATTRIBUTE = "zoExternalPrincipalId";
+var CUSTOM_CHANNEL_CAPABILITY_HEADER = "x-zo-custom-channel-capability";
+var CUSTOM_CHANNEL_CAPABILITY_ATTRIBUTE = "zoCustomChannelCapability";
+function parseTrustedSubject(value) {
+  if (!value)
+    return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null)
+    return null;
+  const record = parsed;
+  if (typeof record.agentId !== "string" || record.agentId.length === 0)
+    return null;
+  if (record.kind === "zo_user" && typeof record.userId === "string" && record.userId.length > 0) {
+    return { kind: "zo_user", userId: record.userId, agentId: record.agentId };
+  }
+  if (record.kind === "external_principal" && typeof record.externalPrincipalId === "string" && record.externalPrincipalId.length > 0) {
+    return {
+      kind: "external_principal",
+      externalPrincipalId: record.externalPrincipalId,
+      agentId: record.agentId
+    };
+  }
+  return null;
+}
+function trustedSubjectSessionAuth(identity, sessionCapability, customChannelCapability = null) {
+  const capabilityAttributes = sessionCapability === null ? {} : { [SESSION_CAPABILITY_ATTRIBUTE]: sessionCapability };
+  const customChannelAttributes = customChannelCapability === null ? {} : { [CUSTOM_CHANNEL_CAPABILITY_ATTRIBUTE]: customChannelCapability };
+  if (identity.kind === "zo_user") {
+    return {
+      principalId: identity.userId,
+      principalType: "user",
+      authenticator: "zo-subject",
+      subject: identity.userId,
+      attributes: {
+        agentId: identity.agentId,
+        [TRUSTED_SUBJECT_KIND_ATTRIBUTE]: identity.kind,
+        ...capabilityAttributes,
+        ...customChannelAttributes
+      }
+    };
+  }
+  return {
+    principalId: identity.externalPrincipalId,
+    principalType: "service",
+    authenticator: "zo-external-principal",
+    subject: identity.externalPrincipalId,
+    attributes: {
+      agentId: identity.agentId,
+      [TRUSTED_SUBJECT_KIND_ATTRIBUTE]: identity.kind,
+      [EXTERNAL_PRINCIPAL_ATTRIBUTE]: identity.externalPrincipalId,
+      ...capabilityAttributes,
+      ...customChannelAttributes
+    }
+  };
+}
 function parseInitiator(value) {
   if (!value)
     return null;
@@ -82,13 +144,20 @@ function isVerifiedApiCaller(token, subjects) {
   return sub !== null && subjects.some((s) => subjectMatches(sub, s));
 }
 export {
+  trustedSubjectSessionAuth,
   readSessionCapability,
   readInitiator,
+  parseTrustedSubject,
   parseInitiator,
   parseApiSubjects,
   isVerifiedApiCaller,
   initiatorAuth,
+  TRUSTED_SUBJECT_KIND_ATTRIBUTE,
+  TRUSTED_SUBJECT_HEADER,
   SESSION_CAPABILITY_HEADER,
   SESSION_CAPABILITY_ATTRIBUTE,
-  INITIATOR_HEADER
+  INITIATOR_HEADER,
+  EXTERNAL_PRINCIPAL_ATTRIBUTE,
+  CUSTOM_CHANNEL_CAPABILITY_HEADER,
+  CUSTOM_CHANNEL_CAPABILITY_ATTRIBUTE
 };

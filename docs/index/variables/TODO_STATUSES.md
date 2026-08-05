@@ -8,6 +8,6 @@
 
 > `const` **TODO\_STATUSES**: readonly \[`"pending"`, `"in_progress"`, `"completed"`, `"cancelled"`\]
 
-Defined in: [packages/agent-sdk/src/todo-discipline.ts:21](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/todo-discipline.ts#L21)
+Defined in: [packages/agent-sdk/src/todo-discipline.ts:21](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/todo-discipline.ts#L21)
 
 The todo statuses eve's framework `todo` tool accepts.

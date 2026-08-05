@@ -6,7 +6,7 @@
 
 # Interface: SandboxProcessLike
 
-Defined in: [packages/agent-sdk/src/sandbox-run.ts:38](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-run.ts#L38)
+Defined in: [packages/agent-sdk/src/sandbox-run.ts:38](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/sandbox-run.ts#L38)
 
 The structural slice of a spawned sandbox process the runner needs.
 Matches eve's `SandboxProcess` (itself the AI SDK sandbox process shape):
@@ -19,7 +19,7 @@ idempotent kill.
 
 > `readonly` **stderr**: `ReadableStream`\<`Uint8Array`\<`ArrayBufferLike`\>\>
 
-Defined in: [packages/agent-sdk/src/sandbox-run.ts:42](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-run.ts#L42)
+Defined in: [packages/agent-sdk/src/sandbox-run.ts:42](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/sandbox-run.ts#L42)
 
 Bytes the process writes to standard error.
 
@@ -29,7 +29,7 @@ Bytes the process writes to standard error.
 
 > `readonly` **stdout**: `ReadableStream`\<`Uint8Array`\<`ArrayBufferLike`\>\>
 
-Defined in: [packages/agent-sdk/src/sandbox-run.ts:40](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-run.ts#L40)
+Defined in: [packages/agent-sdk/src/sandbox-run.ts:40](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/sandbox-run.ts#L40)
 
 Bytes the process writes to standard output.
 
@@ -39,7 +39,7 @@ Bytes the process writes to standard output.
 
 > **kill**(): `PromiseLike`\<`void`\>
 
-Defined in: [packages/agent-sdk/src/sandbox-run.ts:46](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-run.ts#L46)
+Defined in: [packages/agent-sdk/src/sandbox-run.ts:46](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/sandbox-run.ts#L46)
 
 Terminate the process. Idempotent.
 
@@ -53,7 +53,7 @@ Terminate the process. Idempotent.
 
 > **wait**(): `PromiseLike`\<\{ `exitCode`: `number`; \}\>
 
-Defined in: [packages/agent-sdk/src/sandbox-run.ts:44](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/sandbox-run.ts#L44)
+Defined in: [packages/agent-sdk/src/sandbox-run.ts:44](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/sandbox-run.ts#L44)
 
 Resolves when the process exits, with its exit code.
 

@@ -6,13 +6,17 @@ import {
   verifyVercelOidc,
 } from "eve/channels/auth";
 import {
+  CUSTOM_CHANNEL_CAPABILITY_HEADER,
   INITIATOR_HEADER,
   initiatorAuth,
   isVerifiedApiCaller,
   parseApiSubjects,
   parseInitiator,
+  parseTrustedSubject,
   SESSION_CAPABILITY_ATTRIBUTE,
   SESSION_CAPABILITY_HEADER,
+  TRUSTED_SUBJECT_HEADER,
+  trustedSubjectSessionAuth,
 } from "./initiator-auth";
 
 // The eve-channel auth composition for a Zo-hosted agent. Split from the
@@ -44,13 +48,25 @@ export function verifiedInitiatorAuth(subjects: readonly string[]): AuthFn {
     const token = extractBearerToken(request.headers.get("authorization"));
     const result = await verifyVercelOidc(token, { subjects: [...subjects] });
     if (!result.ok) return null;
+    const sessionCapability =
+      request.headers.get(SESSION_CAPABILITY_HEADER)?.trim() || null;
+    const customChannelCapability =
+      request.headers.get(CUSTOM_CHANNEL_CAPABILITY_HEADER)?.trim() || null;
+    const trustedSubject = token && isVerifiedApiCaller(token, subjects)
+      ? parseTrustedSubject(request.headers.get(TRUSTED_SUBJECT_HEADER))
+      : null;
+    if (trustedSubject !== null) {
+      return trustedSubjectSessionAuth(
+        trustedSubject,
+        sessionCapability,
+        customChannelCapability,
+      );
+    }
     const identity =
       token && isVerifiedApiCaller(token, subjects)
         ? parseInitiator(request.headers.get(INITIATOR_HEADER))
         : null;
     if (!identity) return result.sessionAuth;
-    const sessionCapability =
-      request.headers.get(SESSION_CAPABILITY_HEADER)?.trim() || null;
     return {
       principalId: identity.userId,
       principalType: "user",

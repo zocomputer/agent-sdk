@@ -6,7 +6,7 @@
 
 # Interface: StateSqlColumn
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:38](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L38)
+Defined in: [packages/agent-sdk/src/state-sql.ts:38](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L38)
 
 Ordered result-column metadata. Duplicate names are preserved.
 
@@ -16,7 +16,7 @@ Ordered result-column metadata. Duplicate names are preserved.
 
 > `readonly` **declaredType**: `string` \| `null`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:40](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L40)
+Defined in: [packages/agent-sdk/src/state-sql.ts:40](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L40)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:40](https://github.com/zocomput
 
 > `readonly` **name**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:39](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L39)
+Defined in: [packages/agent-sdk/src/state-sql.ts:39](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L39)

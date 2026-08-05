@@ -1,7 +1,7 @@
-// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/platform/runtime-auth/index.ts
+// ../../../../../tmp/agent-sdk-mirror-yaCUXV/repo/platform/runtime-auth/index.ts
 import { SignJWT, errors as joseErrors, jwtVerify } from "jose";
 
-// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/platform/runtime-auth/runtime-credential.ts
+// ../../../../../tmp/agent-sdk-mirror-yaCUXV/repo/platform/runtime-auth/runtime-credential.ts
 var VERCEL_OIDC_HEADER = "x-zo-vercel-oidc";
 var VERCEL_DEPLOYMENT_HINT_HEADER = "x-zo-vercel-deployment-id";
 var LOCAL_AGENT_HEADER = "x-zo-local-agent";
@@ -121,7 +121,7 @@ function currentInvocationOidcToken() {
   return readInvocationOidcTokenFromContext();
 }
 
-// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/platform/runtime-auth/index.ts
+// ../../../../../tmp/agent-sdk-mirror-yaCUXV/repo/platform/runtime-auth/index.ts
 var AGENT_TOKEN_HEADER2 = "x-zo-agent-token";
 var EVE_SESSION_HEADER = "x-zo-eve-session";
 var BUILDER_SAVE_TIMEOUT_HEADER = "x-zo-builder-save-timeout-ms";
@@ -130,8 +130,15 @@ var BUILDER_FLUSH_TIMEOUT_MS = 50000;
 var BUILDER_SAVE_TRANSPORT_TIMEOUT_MS = 60000;
 var SESSION_CAPABILITY_HEADER = "x-zo-session-capability";
 var SESSION_CAPABILITY_ATTRIBUTE = "zoSessionCapability";
+var TRUSTED_SUBJECT_HEADER = "x-zo-trusted-subject";
+var TRUSTED_SUBJECT_KIND_ATTRIBUTE = "zoSubjectKind";
+var EXTERNAL_PRINCIPAL_ATTRIBUTE = "zoExternalPrincipalId";
+var CUSTOM_CHANNEL_CAPABILITY_HEADER = "x-zo-custom-channel-capability";
+var CUSTOM_CHANNEL_CAPABILITY_ATTRIBUTE = "zoCustomChannelCapability";
 var EVE_TURN_HEADER = "x-zo-eve-turn";
 var EVE_SUBAGENT_SESSION_HEADER = "x-zo-eve-subagent-session";
+var EVAL_ITEM_HEADER = "x-zo-eval-item";
+var MAX_EVAL_ITEM_ID_LENGTH = 128;
 var HOSTED_TURN_LEASE_HEADER = "x-zo-turn-lease";
 var MAX_HOSTED_TURN_LEASE_ID_LENGTH = 128;
 function isHostedTurnLeaseId(value) {
@@ -157,12 +164,15 @@ var RESERVED_AGENT_PROJECT_IDS = [
 ];
 var ISSUER = "zo-api";
 var AGENT_TOKEN_TYP = "zo-agent";
+var EVAL_AGENT_TOKEN_TYP = "zo-eval-agent";
 var SESSION_CAPABILITY_TYP = "zo-session-capability";
+var CUSTOM_CHANNEL_CAPABILITY_TYP = "zo-custom-channel-capability";
+var CUSTOM_CHANNEL_CAPABILITY_AUDIENCE = "zo-custom-channel-bridge";
 var STATE_SQL_CAPABILITY_TYP = "zo-state-sql";
 var STATE_SQL_CAPABILITY_AUDIENCE = "zo-state-sql-broker";
 var defaultClock = () => Math.floor(Date.now() / 1000);
 function key(secret) {
-  return new TextEncoder().encode(secret);
+  return typeof secret === "string" ? new TextEncoder().encode(secret) : secret;
 }
 function asString(v) {
   return typeof v === "string" && v.length > 0 ? v : undefined;
@@ -177,15 +187,36 @@ async function mintAgentToken(input) {
   };
   return new SignJWT(payload).setProtectedHeader({ alg: "HS256" }).setIssuer(ISSUER).setIssuedAt(now).setExpirationTime(now + input.ttlSeconds).sign(key(input.secret));
 }
-async function mintSessionCapability(input) {
+async function mintEvalAgentToken(input) {
   const now = (input.clock ?? defaultClock)();
   return new SignJWT({
+    typ: EVAL_AGENT_TOKEN_TYP,
+    agentProjectId: input.claims.agentProjectId,
+    ownerOrgId: input.claims.ownerOrgId,
+    evalRunId: input.claims.evalRunId,
+    agentVersionId: input.claims.agentVersionId
+  }).setProtectedHeader({ alg: "HS256" }).setIssuer(ISSUER).setIssuedAt(now).setExpirationTime(now + input.ttlSeconds).sign(key(input.secret));
+}
+async function mintSessionCapability(input) {
+  const now = (input.clock ?? defaultClock)();
+  const subjectClaims = "subject" in input.claims ? input.claims.subject.kind === "zo_user" ? { subjectKind: "zo_user", subjectId: input.claims.subject.userId } : {
+    subjectKind: "external_principal",
+    subjectId: input.claims.subject.externalPrincipalId
+  } : { userId: input.claims.userId };
+  return new SignJWT({
     typ: SESSION_CAPABILITY_TYP,
-    userId: input.claims.userId,
+    ...subjectClaims,
     agentProjectId: input.claims.agentProjectId,
     deploymentId: input.claims.deploymentId,
     ...input.claims.eveSessionId === undefined ? {} : { eveSessionId: input.claims.eveSessionId }
   }).setProtectedHeader({ alg: "HS256" }).setIssuer(ISSUER).setIssuedAt(now).setExpirationTime(now + input.ttlSeconds).sign(key(input.secret));
+}
+async function mintCustomChannelCapability(input) {
+  const now = (input.clock ?? defaultClock)();
+  return new SignJWT({
+    typ: CUSTOM_CHANNEL_CAPABILITY_TYP,
+    ...input.claims
+  }).setProtectedHeader({ alg: "HS256" }).setIssuer(ISSUER).setAudience(CUSTOM_CHANNEL_CAPABILITY_AUDIENCE).setIssuedAt(now).setExpirationTime(now + input.ttlSeconds).sign(key(input.secret));
 }
 async function mintStateSqlCapability(input) {
   const now = (input.clock ?? defaultClock)();
@@ -212,39 +243,120 @@ async function verifyAgentToken(token, secret, clock = defaultClock) {
     return null;
   }
 }
+async function verifyEvalAgentToken(token, secret, clock = defaultClock) {
+  try {
+    const { payload } = await jwtVerify(token, key(secret), {
+      issuer: ISSUER,
+      currentDate: new Date(clock() * 1000)
+    });
+    if (payload.typ !== EVAL_AGENT_TOKEN_TYP)
+      return null;
+    const agentProjectId = asString(payload.agentProjectId);
+    const ownerOrgId = asString(payload.ownerOrgId);
+    const evalRunId = asString(payload.evalRunId);
+    const agentVersionId = asString(payload.agentVersionId);
+    if (!agentProjectId || !ownerOrgId || !evalRunId || !agentVersionId) {
+      return null;
+    }
+    return { agentProjectId, ownerOrgId, evalRunId, agentVersionId };
+  } catch {
+    return null;
+  }
+}
 async function inspectSessionCapability(token, secret, clock = defaultClock) {
   try {
     const { payload } = await jwtVerify(token, key(secret), {
       issuer: ISSUER,
       currentDate: new Date(clock() * 1000)
     });
-    if (payload.typ !== SESSION_CAPABILITY_TYP)
-      return { outcome: "invalid" };
-    const userId = asString(payload.userId);
-    const agentProjectId = asString(payload.agentProjectId);
-    const deploymentId = asString(payload.deploymentId);
-    const eveSessionId = payload.eveSessionId === undefined ? undefined : asString(payload.eveSessionId);
-    if (!userId || !agentProjectId || !deploymentId || payload.eveSessionId !== undefined && eveSessionId === undefined) {
-      return { outcome: "invalid" };
-    }
-    return {
-      outcome: "verified",
-      claims: {
-        userId,
-        agentProjectId,
-        deploymentId,
-        ...eveSessionId === undefined ? {} : { eveSessionId }
-      }
-    };
+    const claims = sessionCapabilityClaimsOf(payload);
+    return claims === null ? { outcome: "invalid" } : { outcome: "verified", claims };
   } catch (cause) {
-    if (cause instanceof joseErrors.JWTExpired)
-      return { outcome: "expired" };
+    if (cause instanceof joseErrors.JWTExpired) {
+      const claims = sessionCapabilityClaimsOf(cause.payload);
+      return claims === null ? { outcome: "invalid" } : { outcome: "expired", claims };
+    }
     return { outcome: "invalid" };
   }
+}
+function sessionCapabilityClaimsOf(payload) {
+  if (payload.typ !== SESSION_CAPABILITY_TYP)
+    return null;
+  const legacyUserId = asString(payload.userId);
+  const subjectKind = asString(payload.subjectKind);
+  const subjectId = asString(payload.subjectId);
+  const agentProjectId = asString(payload.agentProjectId);
+  const deploymentId = asString(payload.deploymentId);
+  const eveSessionId = payload.eveSessionId === undefined ? undefined : asString(payload.eveSessionId);
+  if (!agentProjectId || !deploymentId || payload.eveSessionId !== undefined && eveSessionId === undefined) {
+    return null;
+  }
+  const hasLegacySubject = legacyUserId !== undefined;
+  const hasExplicitSubject = subjectKind !== undefined || subjectId !== undefined;
+  if (hasLegacySubject === hasExplicitSubject)
+    return null;
+  let subjectClaims;
+  if (legacyUserId !== undefined) {
+    subjectClaims = { userId: legacyUserId };
+  } else if (subjectKind === "zo_user" && subjectId !== undefined) {
+    subjectClaims = { subject: { kind: "zo_user", userId: subjectId } };
+  } else if (subjectKind === "external_principal" && subjectId !== undefined) {
+    subjectClaims = {
+      subject: { kind: "external_principal", externalPrincipalId: subjectId }
+    };
+  } else {
+    return null;
+  }
+  return {
+    ...subjectClaims,
+    agentProjectId,
+    deploymentId,
+    ...eveSessionId === undefined ? {} : { eveSessionId }
+  };
 }
 async function verifySessionCapability(token, secret, clock = defaultClock) {
   const verification = await inspectSessionCapability(token, secret, clock);
   return verification.outcome === "verified" ? verification.claims : null;
+}
+function isCustomChannelOperation(value) {
+  return value === "session.lifecycle" || value === "session.output";
+}
+async function verifyCustomChannelCapability(token, secret, clock = defaultClock) {
+  try {
+    const { payload } = await jwtVerify(token, key(secret), {
+      issuer: ISSUER,
+      audience: CUSTOM_CHANNEL_CAPABILITY_AUDIENCE,
+      currentDate: new Date(clock() * 1000)
+    });
+    if (payload.typ !== CUSTOM_CHANNEL_CAPABILITY_TYP)
+      return null;
+    const agentProjectId = asString(payload.agentProjectId);
+    const deploymentId = asString(payload.deploymentId);
+    const customChannelId = asString(payload.customChannelId);
+    const inboxEventId = asString(payload.inboxEventId);
+    const externalChannelSessionId = asString(payload.externalChannelSessionId);
+    const externalPrincipalId = asString(payload.externalPrincipalId);
+    const nonce = asString(payload.nonce);
+    const operations = payload.operations;
+    if (agentProjectId === undefined || deploymentId === undefined || customChannelId === undefined || inboxEventId === undefined || externalChannelSessionId === undefined || externalPrincipalId === undefined || nonce === undefined || typeof payload.lifecycleGeneration !== "number" || !Number.isSafeInteger(payload.lifecycleGeneration) || payload.lifecycleGeneration <= 0 || !Array.isArray(operations) || operations.length === 0 || operations.length > 2 || !operations.every(isCustomChannelOperation) || new Set(operations).size !== operations.length)
+      return null;
+    return {
+      agentProjectId,
+      deploymentId,
+      customChannelId,
+      inboxEventId,
+      externalChannelSessionId,
+      externalPrincipalId,
+      lifecycleGeneration: payload.lifecycleGeneration,
+      nonce,
+      operations
+    };
+  } catch {
+    return null;
+  }
+}
+function customChannelCapabilityAllows(claims, expected, operation) {
+  return claims.agentProjectId === expected.agentProjectId && claims.deploymentId === expected.deploymentId && claims.customChannelId === expected.customChannelId && claims.inboxEventId === expected.inboxEventId && claims.externalChannelSessionId === expected.externalChannelSessionId && claims.externalPrincipalId === expected.externalPrincipalId && claims.lifecycleGeneration === expected.lifecycleGeneration && claims.operations.includes(operation);
 }
 async function verifyStateSqlCapability(token, secret, clock = defaultClock) {
   try {
@@ -287,11 +399,9 @@ function bindTrustedSession(claims, actor, eveSessionId) {
   if (claims.agentProjectId !== actor.agentProjectId || claims.deploymentId !== actor.deploymentId || eveSessionId === undefined || claims.eveSessionId !== undefined && claims.eveSessionId !== eveSessionId) {
     return null;
   }
-  return claims.eveSessionId === undefined ? {
-    binding: "bootstrap",
-    unverifiedEveSessionId: eveSessionId,
-    userId: claims.userId
-  } : { binding: "exact", eveSessionId, userId: claims.userId };
+  const subject = "subject" in claims ? claims.subject : { kind: "zo_user", userId: claims.userId };
+  const binding = claims.eveSessionId === undefined ? { binding: "bootstrap", unverifiedEveSessionId: eveSessionId } : { binding: "exact", eveSessionId };
+  return subject.kind === "zo_user" ? { ...binding, subject, userId: subject.userId } : { ...binding, subject };
 }
 async function resolveAgentContext(agentToken, secret, eveSessionId, sessionCapability, clock = defaultClock) {
   const claims = await verifyAgentToken(agentToken, secret, clock);
@@ -348,6 +458,35 @@ async function verifyIdentityBearer(bearer, secret, clock = defaultClock) {
   }
 }
 var INITIATOR_HEADER = "x-zo-initiator";
+function formatTrustedSubject(identity) {
+  return JSON.stringify(identity);
+}
+function parseTrustedSubject(value) {
+  if (!value)
+    return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null)
+    return null;
+  const record = parsed;
+  if (typeof record.agentId !== "string" || record.agentId.length === 0)
+    return null;
+  if (record.kind === "zo_user" && typeof record.userId === "string" && record.userId.length > 0) {
+    return { kind: "zo_user", userId: record.userId, agentId: record.agentId };
+  }
+  if (record.kind === "external_principal" && typeof record.externalPrincipalId === "string" && record.externalPrincipalId.length > 0) {
+    return {
+      kind: "external_principal",
+      externalPrincipalId: record.externalPrincipalId,
+      agentId: record.agentId
+    };
+  }
+  return null;
+}
 function formatInitiator(identity) {
   return JSON.stringify({ userId: identity.userId, agentId: identity.agentId });
 }
@@ -373,18 +512,25 @@ export {
   verifyStateSqlCapability,
   verifySessionCapability,
   verifyIdentityBearer,
+  verifyEvalAgentToken,
+  verifyCustomChannelCapability,
   verifyAgentToken,
   resolveRuntimeCredential,
   resolveAgentContext,
+  parseTrustedSubject,
   parseInitiator,
   mintStateSqlCapability,
   mintSessionCapability,
   mintIdentityBearer,
+  mintEvalAgentToken,
+  mintCustomChannelCapability,
   mintAgentToken,
   isHostedTurnLeaseId,
   inspectSessionCapability,
+  formatTrustedSubject,
   formatInitiator,
   defaultCredentialEnv,
+  customChannelCapabilityAllows,
   currentRuntimeCredential,
   currentInvocationOidcToken,
   credentialHeaders,
@@ -392,18 +538,26 @@ export {
   ZO_PLATFORM_ORG,
   VERCEL_OIDC_HEADER,
   VERCEL_DEPLOYMENT_HINT_HEADER,
+  TRUSTED_SUBJECT_KIND_ATTRIBUTE,
+  TRUSTED_SUBJECT_HEADER,
   SESSION_CAPABILITY_HEADER,
   SESSION_CAPABILITY_ATTRIBUTE,
   RESERVED_AGENT_PROJECT_IDS,
   MAX_HOSTED_TURN_LEASE_ID_LENGTH,
+  MAX_EVAL_ITEM_ID_LENGTH,
   LOCAL_AGENT_IDENTITY,
   LOCAL_AGENT_HEADER,
   LOCAL_AGENT_ENV,
   INITIATOR_HEADER,
   HOSTED_TURN_LEASE_HEADER,
+  EXTERNAL_PRINCIPAL_ATTRIBUTE,
   EVE_TURN_HEADER,
   EVE_SUBAGENT_SESSION_HEADER,
   EVE_SESSION_HEADER,
+  EVAL_ITEM_HEADER,
+  CUSTOM_CHANNEL_CAPABILITY_HEADER,
+  CUSTOM_CHANNEL_CAPABILITY_AUDIENCE,
+  CUSTOM_CHANNEL_CAPABILITY_ATTRIBUTE,
   BUILDER_SAVE_TRANSPORT_TIMEOUT_MS,
   BUILDER_SAVE_TIMEOUT_HEADER,
   BUILDER_SAVE_API_TIMEOUT_MS,

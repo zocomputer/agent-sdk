@@ -8,7 +8,7 @@
 
 > **DeploymentToolBindingV1** = `object`
 
-Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:180](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/harness-protocol-v1.ts#L180)
+Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:180](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/harness-protocol-v1.ts#L180)
 
 One model-facing tool name bound to its trusted canonical descriptor.
 
@@ -18,7 +18,7 @@ One model-facing tool name bound to its trusted canonical descriptor.
 
 > `readonly` **descriptor**: [`HarnessToolDescriptorV1`](HarnessToolDescriptorV1.md)
 
-Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:182](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/harness-protocol-v1.ts#L182)
+Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:182](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/harness-protocol-v1.ts#L182)
 
 ***
 
@@ -26,4 +26,4 @@ Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:182](https://github.c
 
 > `readonly` **modelName**: `string`
 
-Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:181](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/harness-protocol-v1.ts#L181)
+Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:181](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/harness-protocol-v1.ts#L181)

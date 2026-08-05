@@ -6,7 +6,7 @@
 
 # Interface: StateSqlStatementResult
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:44](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L44)
+Defined in: [packages/agent-sdk/src/state-sql.ts:44](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L44)
 
 Result of one statement. Rows are positional so duplicate column names remain lossless.
 
@@ -16,7 +16,7 @@ Result of one statement. Rows are positional so duplicate column names remain lo
 
 > `readonly` **columns**: readonly [`StateSqlColumn`](StateSqlColumn.md)[]
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:45](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L45)
+Defined in: [packages/agent-sdk/src/state-sql.ts:45](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L45)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:45](https://github.com/zocomput
 
 > `readonly` **lastInsertRowid**: `bigint` \| `null`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:48](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L48)
+Defined in: [packages/agent-sdk/src/state-sql.ts:48](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L48)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:48](https://github.com/zocomput
 
 > `readonly` **rows**: readonly readonly [`StateSqlValue`](../type-aliases/StateSqlValue.md)[][]
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:46](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L46)
+Defined in: [packages/agent-sdk/src/state-sql.ts:46](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L46)
 
 ***
 
@@ -40,4 +40,4 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:46](https://github.com/zocomput
 
 > `readonly` **rowsAffected**: `number`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:47](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L47)
+Defined in: [packages/agent-sdk/src/state-sql.ts:47](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L47)

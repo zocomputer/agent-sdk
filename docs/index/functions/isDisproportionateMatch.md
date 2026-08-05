@@ -8,7 +8,7 @@
 
 > **isDisproportionateMatch**(`search`, `oldString`): `boolean`
 
-Defined in: [packages/agent-sdk/src/edit-match.ts:472](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/edit-match.ts#L472)
+Defined in: [packages/agent-sdk/src/edit-match.ts:472](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/edit-match.ts#L472)
 
 The safety valve that makes an aggressive cascade shippable: a fuzzy
 strategy that "matches" a span wildly larger than what the model asked to

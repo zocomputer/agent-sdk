@@ -8,7 +8,7 @@
 
 > **taskScopeForSession**(`sessionId`): [`TaskScope`](../interfaces/TaskScope.md)
 
-Defined in: [packages/agent-sdk/src/async-tasks.ts:60](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/async-tasks.ts#L60)
+Defined in: [packages/agent-sdk/src/async-tasks.ts:60](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/async-tasks.ts#L60)
 
 Build the mandatory task scope for an Eve tool call. Missing session
 context fails closed before work starts or task state is read.

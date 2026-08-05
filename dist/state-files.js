@@ -1,4 +1,4 @@
-// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/state-consent-envelope.ts
+// ../../../../../tmp/agent-sdk-mirror-yaCUXV/repo/src/state-consent-envelope.ts
 import { z } from "zod";
 var consentPartySchema = z.object({
   handle: z.string().min(1),
@@ -16,7 +16,7 @@ function parseConsentEnvelope(value) {
   return result.success ? result.data : null;
 }
 
-// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/runtime-credential.ts
+// ../../../../../tmp/agent-sdk-mirror-yaCUXV/repo/src/runtime-credential.ts
 var VERCEL_OIDC_HEADER = "x-zo-vercel-oidc";
 var VERCEL_DEPLOYMENT_HINT_HEADER = "x-zo-vercel-deployment-id";
 var LOCAL_AGENT_HEADER = "x-zo-local-agent";
@@ -100,7 +100,7 @@ function applyRuntimeCredentialHeaders(headers, explicitAgentToken) {
     headers.set(AGENT_TOKEN_HEADER, legacy);
 }
 
-// ../../../../../tmp/agent-sdk-mirror-l0eyGI/repo/src/state-files.ts
+// ../../../../../tmp/agent-sdk-mirror-yaCUXV/repo/src/state-files.ts
 var STATE_FILES_HANDLE_PATH = "/state/handles";
 var ZO_AGENT_TOKEN_HEADER = "x-zo-agent-token";
 var ZO_EVE_SESSION_HEADER = "x-zo-eve-session";

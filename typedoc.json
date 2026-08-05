@@ -3,6 +3,7 @@
   "entryPoints": [
     "src/index.ts",
     "src/channel-auth.ts",
+    "src/custom-channel.ts",
     "src/gateway-fetch.ts",
     "src/initiator-auth.ts",
     "src/state.ts",

@@ -8,7 +8,7 @@
 
 > **requestStateSqlHandle**(`options`): `Promise`\<[`StateSqlHandle`](../type-aliases/StateSqlHandle.md)\>
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:162](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L162)
+Defined in: [packages/agent-sdk/src/state-sql.ts:162](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L162)
 
 Requests and parses a provider-neutral SQL handle.
 

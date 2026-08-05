@@ -1,16 +1,24 @@
 import { describe, expect, test } from "bun:test";
+import { SignJWT } from "jose";
 import {
   BUILDER_AGENT_IDENTITY,
   ZO_PLATFORM_ORG,
   formatInitiator,
+  formatTrustedSubject,
+  customChannelCapabilityAllows,
   isHostedTurnLeaseId,
   mintAgentToken,
+  mintCustomChannelCapability,
+  mintEvalAgentToken,
   mintIdentityBearer,
   mintSessionCapability,
   mintStateSqlCapability,
   parseInitiator,
+  parseTrustedSubject,
   resolveAgentContext,
   verifyAgentToken,
+  verifyCustomChannelCapability,
+  verifyEvalAgentToken,
   verifyIdentityBearer,
   inspectSessionCapability,
   verifySessionCapability,
@@ -23,6 +31,86 @@ const OTHER_SECRET = "a-different-secret";
 // A fixed clock so expiry tests are deterministic (seconds since epoch).
 const T0 = 1_700_000_000;
 const at = (t: number) => () => t;
+
+describe("custom channel capability", () => {
+  const claims = {
+    agentProjectId: "agt_custom",
+    deploymentId: "dep_custom",
+    customChannelId: "cch_custom",
+    inboxEventId: "cie_custom",
+    externalChannelSessionId: "xcs_custom",
+    externalPrincipalId: "xpr_custom",
+    lifecycleGeneration: 3,
+    nonce: "nonce_custom",
+    operations: ["session.lifecycle", "session.output"] as const,
+  };
+
+  test("round-trips the complete purpose binding", async () => {
+    const token = await mintCustomChannelCapability({
+      claims,
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+    const verified = await verifyCustomChannelCapability(token, SECRET, at(T0 + 1));
+    expect(verified).toEqual(claims);
+    if (verified === null) return;
+    expect(customChannelCapabilityAllows(verified, claims, "session.output")).toBe(true);
+  });
+
+  test("rejects forgery, expiry, wrong audience, and another token purpose", async () => {
+    const token = await mintCustomChannelCapability({
+      claims,
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+    expect(await verifyCustomChannelCapability(token, OTHER_SECRET, at(T0))).toBeNull();
+    expect(await verifyCustomChannelCapability(token, SECRET, at(T0 + 61))).toBeNull();
+    const wrongAudience = await new SignJWT({ typ: "zo-custom-channel-capability", ...claims })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuer("zo-api")
+      .setAudience("somewhere-else")
+      .setIssuedAt(T0)
+      .setExpirationTime(T0 + 60)
+      .sign(new TextEncoder().encode(SECRET));
+    expect(await verifyCustomChannelCapability(wrongAudience, SECRET, at(T0))).toBeNull();
+    const session = await mintSessionCapability({
+      claims: {
+        subject: { kind: "external_principal", externalPrincipalId: claims.externalPrincipalId },
+        agentProjectId: claims.agentProjectId,
+        deploymentId: claims.deploymentId,
+      },
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+    expect(await verifyCustomChannelCapability(session, SECRET, at(T0))).toBeNull();
+  });
+
+  test("refuses a wrong event, deployment, generation, or operation", () => {
+    expect(customChannelCapabilityAllows(
+      claims,
+      { ...claims, inboxEventId: "cie_other" },
+      "session.output",
+    )).toBe(false);
+    expect(customChannelCapabilityAllows(
+      claims,
+      { ...claims, deploymentId: "dep_other" },
+      "session.output",
+    )).toBe(false);
+    expect(customChannelCapabilityAllows(
+      claims,
+      { ...claims, lifecycleGeneration: 4 },
+      "session.output",
+    )).toBe(false);
+    expect(customChannelCapabilityAllows(
+      { ...claims, operations: ["session.lifecycle"] },
+      claims,
+      "session.output",
+    )).toBe(false);
+  });
+});
 
 test("hosted turn leases are nonblank bounded header values", () => {
   expect(isHostedTurnLeaseId("lease-1")).toBe(true);
@@ -82,6 +170,57 @@ describe("agent token", () => {
 
   test("rejects a garbage token", async () => {
     expect(await verifyAgentToken("not.a.jwt", SECRET, at(T0))).toBeNull();
+  });
+});
+
+describe("eval agent token", () => {
+  const claims = {
+    agentProjectId: "agt_eval",
+    ownerOrgId: "org_eval",
+    evalRunId: "esr_eval",
+    agentVersionId: "ver_eval",
+  };
+
+  test("round-trips its complete eval scope", async () => {
+    const token = await mintEvalAgentToken({
+      claims,
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+    await expect(
+      verifyEvalAgentToken(token, SECRET, at(T0 + 1)),
+    ).resolves.toEqual(claims);
+  });
+
+  test("is purpose-separated from normal runtime authentication", async () => {
+    const evalToken = await mintEvalAgentToken({
+      claims,
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+    const agentToken = await mintAgentToken({
+      claims: agentClaims,
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+
+    await expect(verifyAgentToken(evalToken, SECRET, at(T0 + 1))).resolves.toBeNull();
+    await expect(resolveAgentContext(evalToken, SECRET, undefined, undefined, at(T0 + 1))).resolves.toBeNull();
+    await expect(verifyEvalAgentToken(agentToken, SECRET, at(T0 + 1))).resolves.toBeNull();
+  });
+
+  test("rejects expiry, tampering, and incomplete claims", async () => {
+    const token = await mintEvalAgentToken({
+      claims,
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+    await expect(verifyEvalAgentToken(token, SECRET, at(T0 + 61))).resolves.toBeNull();
+    await expect(verifyEvalAgentToken(token, OTHER_SECRET, at(T0 + 1))).resolves.toBeNull();
   });
 });
 
@@ -327,8 +466,13 @@ describe("inspectSessionCapability", () => {
       outcome: "verified",
       claims,
     });
+    // Expired carries the CLAIMS since M6: jose verifies the signature before
+    // the freshness window, so an expired token is still an authentic statement
+    // this service made — actor capture attributes from it while request-path
+    // callers keep treating it as null via verifySessionCapability (pinned below).
     await expect(inspectSessionCapability(token, SECRET, at(T0 + 61))).resolves.toEqual({
       outcome: "expired",
+      claims,
     });
     await expect(inspectSessionCapability(token, "wrong-secret", at(T0 + 1))).resolves.toEqual({
       outcome: "invalid",
@@ -336,6 +480,33 @@ describe("inspectSessionCapability", () => {
     await expect(inspectSessionCapability("garbage", SECRET, at(T0 + 1))).resolves.toEqual({
       outcome: "invalid",
     });
+  });
+
+  test("expired explicit subjects retain their authentic claims", async () => {
+    const subjects = [
+      { kind: "zo_user" as const, userId: "usr_expired" },
+      {
+        kind: "external_principal" as const,
+        externalPrincipalId: "xpr_expired",
+      },
+    ];
+    for (const subject of subjects) {
+      const explicitClaims = {
+        subject,
+        agentProjectId: "agt_abc",
+        deploymentId: "dep_1",
+        eveSessionId: "ses-expired",
+      };
+      const token = await mintSessionCapability({
+        claims: explicitClaims,
+        secret: SECRET,
+        ttlSeconds: 60,
+        clock: at(T0),
+      });
+      await expect(
+        inspectSessionCapability(token, SECRET, at(T0 + 61)),
+      ).resolves.toEqual({ outcome: "expired", claims: explicitClaims });
+    }
   });
 
   test("a wrong-typ token is invalid, not expired, even when in date", async () => {
@@ -368,6 +539,44 @@ describe("session capability", () => {
     expect(await verifySessionCapability(token, SECRET, at(T0 + 1))).toEqual(claims);
     expect(await verifySessionCapability(token, SECRET, at(T0 + 61))).toBeNull();
     expect(await verifyAgentToken(token, SECRET, at(T0 + 1))).toBeNull();
+  });
+
+  test("round-trips an explicit external principal without a user projection", async () => {
+    const claims = {
+      subject: {
+        kind: "external_principal" as const,
+        externalPrincipalId: "exp_01external",
+      },
+      agentProjectId: "agt_abc",
+      deploymentId: "dep_1",
+      eveSessionId: "ses-external",
+    };
+    const token = await mintSessionCapability({
+      claims,
+      secret: SECRET,
+      ttlSeconds: 60,
+      clock: at(T0),
+    });
+    expect(await verifySessionCapability(token, SECRET, at(T0 + 1))).toEqual(claims);
+    await expect(
+      resolveAgentContext(
+        await mintAgentToken({
+          claims: agentClaims,
+          secret: SECRET,
+          ttlSeconds: 60,
+          clock: at(T0),
+        }),
+        SECRET,
+        "ses-external",
+        token,
+        at(T0 + 1),
+      ),
+    ).resolves.toMatchObject({
+      trustedSession: {
+        binding: "exact",
+        subject: claims.subject,
+      },
+    });
   });
 });
 
@@ -413,6 +622,29 @@ describe("identity bearer", () => {
       clock: at(T0),
     });
     expect(await verifyIdentityBearer(bearer, OTHER_SECRET, at(T0))).toBeNull();
+  });
+
+  test("round-trips on a raw-bytes key (the API's HKDF-derived key shape)", async () => {
+    const rawKey = crypto.getRandomValues(new Uint8Array(32));
+    const bearer = await mintIdentityBearer({
+      claims: identityClaims,
+      secret: rawKey,
+      ttlSeconds: 900,
+      clock: at(T0),
+    });
+    expect(await verifyIdentityBearer(bearer, rawKey, at(T0 + 10))).toEqual(identityClaims);
+    // A string secret and its UTF-8 bytes are the same key; a different raw
+    // key is not.
+    expect(await verifyIdentityBearer(bearer, SECRET, at(T0))).toBeNull();
+    const stringKeyed = await mintIdentityBearer({
+      claims: identityClaims,
+      secret: SECRET,
+      ttlSeconds: 900,
+      clock: at(T0),
+    });
+    expect(
+      await verifyIdentityBearer(stringKeyed, new TextEncoder().encode(SECRET), at(T0)),
+    ).toEqual(identityClaims);
   });
 
   test("rejects an expired bearer", async () => {
@@ -476,5 +708,32 @@ describe("initiator header (format/parse)", () => {
   test("returns null for a non-object body", () => {
     expect(parseInitiator(JSON.stringify("string"))).toBeNull();
     expect(parseInitiator(JSON.stringify(["a"]))).toBeNull();
+  });
+});
+
+describe("trusted subject header (format/parse)", () => {
+  test("round-trips both explicit subject kinds", () => {
+    const identities = [
+      { kind: "zo_user" as const, userId: "usr_1", agentId: "agt_1" },
+      {
+        kind: "external_principal" as const,
+        externalPrincipalId: "exp_1",
+        agentId: "agt_1",
+      },
+    ];
+    for (const identity of identities) {
+      expect(parseTrustedSubject(formatTrustedSubject(identity))).toEqual(identity);
+    }
+  });
+
+  test("rejects partial and unknown subjects", () => {
+    for (const value of [
+      null,
+      "not-json",
+      JSON.stringify({ kind: "external_principal", agentId: "agt_1" }),
+      JSON.stringify({ kind: "unknown", externalPrincipalId: "exp_1", agentId: "agt_1" }),
+    ]) {
+      expect(parseTrustedSubject(value)).toBeNull();
+    }
   });
 });

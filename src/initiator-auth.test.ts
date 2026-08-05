@@ -1,14 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import {
   INITIATOR_HEADER,
+  EXTERNAL_PRINCIPAL_ATTRIBUTE,
   SESSION_CAPABILITY_ATTRIBUTE,
   SESSION_CAPABILITY_HEADER,
   initiatorAuth,
   isVerifiedApiCaller,
   parseApiSubjects,
   parseInitiator,
+  parseTrustedSubject,
   readInitiator,
   readSessionCapability,
+  TRUSTED_SUBJECT_KIND_ATTRIBUTE,
+  trustedSubjectSessionAuth,
 } from "./initiator-auth";
 
 /** Build a JWT with the given `sub` (unsigned — the gate reads the decoded sub). */
@@ -80,6 +84,36 @@ describe("parseInitiator", () => {
     ]) {
       expect(parseInitiator(bad)).toBeNull();
     }
+  });
+});
+
+describe("trusted external subjects", () => {
+  const identity = {
+    kind: "external_principal" as const,
+    externalPrincipalId: "exp_1",
+    agentId: "agt_1",
+  };
+
+  test("parses the atomic header and rejects partial identities", () => {
+    expect(parseTrustedSubject(JSON.stringify(identity))).toEqual(identity);
+    expect(parseTrustedSubject(JSON.stringify({ ...identity, agentId: "" }))).toBeNull();
+    expect(parseTrustedSubject(JSON.stringify({ kind: identity.kind, agentId: "agt_1" })))
+      .toBeNull();
+  });
+
+  test("projects an external principal as an Eve service with typed attributes", () => {
+    expect(trustedSubjectSessionAuth(identity, "signed-capability")).toEqual({
+      principalId: "exp_1",
+      principalType: "service",
+      authenticator: "zo-external-principal",
+      subject: "exp_1",
+      attributes: {
+        agentId: "agt_1",
+        [TRUSTED_SUBJECT_KIND_ATTRIBUTE]: "external_principal",
+        [EXTERNAL_PRINCIPAL_ATTRIBUTE]: "exp_1",
+        [SESSION_CAPABILITY_ATTRIBUTE]: "signed-capability",
+      },
+    });
   });
 });
 

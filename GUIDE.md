@@ -881,6 +881,26 @@ default judge call gets a deterministic verdict — one bullet per
 (a tiny `modelContextWindowTokens`), then send `[mock:recall]` — if the
 repaired summary reached the prompt, the reply names the token.
 
+## Custom channel bridge
+
+`zoCustomChannel()` defines the fixed, hosted Eve endpoint Zo uses for custom
+external channels. The control plane authenticates the external request, then
+calls the bridge with a normalized message, a trusted external-principal subject,
+and short-lived session and dispatch capabilities. The bridge rejects direct
+external calls and tenant-defined request fields.
+
+Export it from `channels/zo-custom.ts`:
+
+```ts
+import { zoCustomChannel } from "@zocomputer/agent-sdk/custom-channel";
+
+export default zoCustomChannel();
+```
+
+Zo-managed deployments overlay this file automatically. Agent authors should use
+the export only when running the same control-plane contract outside that managed
+deployment path.
+
 ## Zo platform modules (`platform/`)
 
 Everything above is the generic stdlib — nothing in it assumes Zo. The

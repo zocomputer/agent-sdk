@@ -1,0 +1,25 @@
+# Dependencies — installed in the Builder's sandbox (and by Vercel on deploy),
+# never versioned into code.storage. Without this, the checkpoint hook's
+# `git add -A` sweeps the whole tree into every `draft` commit.
+node_modules/
+
+# eve build output
+.eve/
+.output/
+.nitro/
+
+# Builder tool state (spilled grep/tool output in the checkout) — working
+# artifacts, never versioned into code.storage.
+.builder/
+
+# The deployed agent's own file-tool state in its sandbox workspace.
+.agent/
+
+# Local env / secrets — the runtime injects env at deploy; never commit it.
+.env
+.env.*
+!.env.example
+
+# Logs and OS cruft
+*.log
+.DS_Store

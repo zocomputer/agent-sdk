@@ -6,7 +6,7 @@
 
 # Interface: StateSqlLocalHandle
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:94](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L94)
+Defined in: [packages/agent-sdk/src/state-sql.ts:94](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L94)
 
 Opaque broker capability for embedded Turso inside a dedicated Daytona sandbox.
 
@@ -20,7 +20,7 @@ Opaque broker capability for embedded Turso inside a dedicated Daytona sandbox.
 
 > `readonly` **access**: [`StateSqlAccess`](../type-aliases/StateSqlAccess.md)
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:79](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L79)
+Defined in: [packages/agent-sdk/src/state-sql.ts:79](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L79)
 
 #### Inherited from
 
@@ -32,7 +32,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:79](https://github.com/zocomput
 
 > `readonly` **capability**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:97](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L97)
+Defined in: [packages/agent-sdk/src/state-sql.ts:97](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L97)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:97](https://github.com/zocomput
 
 > `readonly` **declarationName**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:77](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L77)
+Defined in: [packages/agent-sdk/src/state-sql.ts:77](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L77)
 
 #### Inherited from
 
@@ -52,7 +52,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:77](https://github.com/zocomput
 
 > `readonly` **endpoint**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:98](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L98)
+Defined in: [packages/agent-sdk/src/state-sql.ts:98](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L98)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:98](https://github.com/zocomput
 
 > `readonly` **engine**: `"sandbox-daytona"`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:95](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L95)
+Defined in: [packages/agent-sdk/src/state-sql.ts:95](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L95)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:95](https://github.com/zocomput
 
 > `readonly` **expiresAt**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:83](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L83)
+Defined in: [packages/agent-sdk/src/state-sql.ts:83](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L83)
 
 #### Inherited from
 
@@ -80,7 +80,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:83](https://github.com/zocomput
 
 > `readonly` **handleId**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:76](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L76)
+Defined in: [packages/agent-sdk/src/state-sql.ts:76](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L76)
 
 #### Inherited from
 
@@ -92,7 +92,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:76](https://github.com/zocomput
 
 > `readonly` **interface**: `"sql"`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:78](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L78)
+Defined in: [packages/agent-sdk/src/state-sql.ts:78](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L78)
 
 #### Inherited from
 
@@ -104,7 +104,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:78](https://github.com/zocomput
 
 > `readonly` **partition**: `"none"`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:96](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L96)
+Defined in: [packages/agent-sdk/src/state-sql.ts:96](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L96)
 
 #### Overrides
 
@@ -116,7 +116,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:96](https://github.com/zocomput
 
 > `readonly` **stateInstanceId**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:81](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L81)
+Defined in: [packages/agent-sdk/src/state-sql.ts:81](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L81)
 
 #### Inherited from
 
@@ -128,7 +128,7 @@ Defined in: [packages/agent-sdk/src/state-sql.ts:81](https://github.com/zocomput
 
 > `readonly` **storeId**: `string`
 
-Defined in: [packages/agent-sdk/src/state-sql.ts:80](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/state-sql.ts#L80)
+Defined in: [packages/agent-sdk/src/state-sql.ts:80](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/state-sql.ts#L80)
 
 #### Inherited from
 

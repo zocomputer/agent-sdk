@@ -8,7 +8,7 @@
 
 > **HarnessEffectTurnIdentityV1** = `object`
 
-Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:75](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/harness-protocol-v1.ts#L75)
+Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:75](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/harness-protocol-v1.ts#L75)
 
 Optional Eve turn identity attached by the executing runtime.
 
@@ -18,7 +18,7 @@ Optional Eve turn identity attached by the executing runtime.
 
 > `readonly` **sessionId**: `string`
 
-Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:76](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/harness-protocol-v1.ts#L76)
+Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:76](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/harness-protocol-v1.ts#L76)
 
 ***
 
@@ -26,4 +26,4 @@ Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:76](https://github.co
 
 > `readonly` **turnId**: `string`
 
-Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:77](https://github.com/zocomputer/zov2-code/blob/d3d6b43dfd4f36976cde42b4059bb1bf8be89d68/packages/agent-sdk/src/harness-protocol-v1.ts#L77)
+Defined in: [packages/agent-sdk/src/harness-protocol-v1.ts:77](https://github.com/zocomputer/zov2-code/blob/2f410dffc3f7b8f1c3674bb9d2e117bde315bb54/packages/agent-sdk/src/harness-protocol-v1.ts#L77)
